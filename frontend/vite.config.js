@@ -7,7 +7,7 @@
 // })
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { starsForScore } from '../../../shared/contract.js';
+import { starsForScore } from '../shared/contract.js';
 
 export default defineConfig({
   plugins: [react()],

@@ -1,0 +1,117 @@
+/* Teacher pages only (adults, desktop or tablet). Child screens use the M2 theme. */
+.teacher {
+  --t-bg: #f6f7f9;
+  --t-card: #ffffff;
+  --t-text: #1f2328;
+  --t-muted: #59636e;
+  --t-border: #d1d9e0;
+  --t-primary: #1f6f5c;
+  --t-primary-text: #ffffff;
+  --t-selected: #e6f2ee;
+  --t-error: #b42318;
+  --t-ok: #1f6f5c;
+  --t-warn-bg: #fff4d6;
+
+  color-scheme: light;
+  accent-color: var(--t-primary);
+  min-height: 100svh;
+  background: var(--t-bg);
+  color: var(--t-text);
+  text-align: left;
+  font-size: 16px;
+}
+
+.teacher a { color: var(--t-primary); }
+.teacher a.t-btn { color: var(--t-text); }
+.teacher h1 { font-size: 28px; margin: 0 0 16px; letter-spacing: 0; color: var(--t-text); }
+.teacher h2 { font-size: 20px; margin: 0 0 12px; color: var(--t-text); }
+
+.t-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  background: var(--t-card);
+  border-bottom: 1px solid var(--t-border);
+}
+.t-brand { font-weight: 600; }
+.t-user { display: flex; align-items: center; gap: 12px; color: var(--t-muted); }
+
+.t-main { padding: 24px; max-width: 1000px; margin: 0 auto; }
+
+.t-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 8px; }
+.t-toolbar h1 { margin: 0; }
+
+.t-card {
+  background: var(--t-card);
+  border: 1px solid var(--t-border);
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.t-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--t-border);
+  border-radius: 6px;
+  background: var(--t-card);
+  color: var(--t-text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.t-btn:hover { border-color: var(--t-primary); }
+.t-btn:focus-visible, .teacher input:focus-visible, .teacher a:focus-visible {
+  outline: 3px solid var(--t-primary);
+  outline-offset: 2px;
+}
+.t-btn:disabled { opacity: 0.6; cursor: wait; }
+.t-btn-primary { background: var(--t-primary); border-color: var(--t-primary); color: var(--t-primary-text); }
+
+.t-table { width: 100%; border-collapse: collapse; background: var(--t-card); margin: 16px 0; }
+.t-table th, .t-table td { padding: 10px 12px; border-bottom: 1px solid var(--t-border); }
+.t-table th { color: var(--t-muted); font-weight: 600; font-size: 14px; }
+.t-table tr.is-selected { background: var(--t-selected); }
+.t-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+.t-attempts .t-table { margin-bottom: 0; }
+
+.t-banner { background: var(--t-warn-bg); padding: 8px 12px; border-radius: 6px; }
+.t-error { color: var(--t-error); }
+.t-ok { color: var(--t-ok); margin-top: 12px; }
+
+.teacher-login { display: grid; place-items: center; padding: 24px; }
+.teacher-login form { width: 100%; max-width: 360px; display: grid; gap: 16px; }
+.teacher label { display: grid; gap: 6px; }
+.teacher input[type='text'], .teacher input:not([type]), .teacher input[type='password'] {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--t-border);
+  border-radius: 6px;
+  font: inherit;
+  color: var(--t-text);
+  background: var(--t-card);
+}
+
+.t-settings { display: grid; gap: 16px; max-width: 480px; }
+.t-settings fieldset { border: 1px solid var(--t-border); border-radius: 6px; padding: 12px 16px; margin: 0; }
+.t-settings legend { font-weight: 600; padding: 0 4px; }
+.t-radio, .t-check { display: flex !important; align-items: center; gap: 10px; min-height: 36px; }
+.t-radio input, .t-check input { width: 20px; height: 20px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .t-main { padding: 16px; }
+  .t-table { display: block; overflow-x: auto; }
+}

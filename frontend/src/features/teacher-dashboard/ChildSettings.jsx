@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { SETTING_OPTIONS, validateSettings } from '../../../../shared/contract.js';
 import { getChildren, getChildSettings, saveChildSettings } from './api.js';
 import { useApiErrorHandler } from './useApiErrorHandler.js';
+import { Icon } from './Icon.jsx';
 
 const LABELS = {
   animation: { full: 'Full', reduced: 'Reduced', none: 'None' },
@@ -57,12 +58,12 @@ export default function ChildSettings() {
 
   return (
     <>
-      <p><Link to="/teacher">← Back to children</Link></p>
+      <Link className="t-back" to={`/teacher/children/${id}`}><Icon name="back" size={16} /> Back</Link>
       <h1>Sensory settings{child ? `: ${child.name}` : ''}</h1>
       {error && <p className="t-error" role="alert">{error}</p>}
 
       {settings && (
-        <form className="t-card t-settings" onSubmit={handleSubmit}>
+        <form className="t-panel t-settings" onSubmit={handleSubmit}>
           <fieldset>
             <legend>Sound</legend>
             <label className="t-check">

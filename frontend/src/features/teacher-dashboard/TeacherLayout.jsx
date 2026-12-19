@@ -1,5 +1,8 @@
-import { Navigate, Outlet, useNavigate } from 'react-router-dom';
-import { session } from './api.js';
+import { useState } from 'react';
+import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { session, downloadAttemptsCsv } from './api.js';
+import { useApiErrorHandler } from './useApiErrorHandler.js';
+import { Icon } from './Icon.jsx';
 import './teacher.css';
 
 // Hides teacher pages from anyone without a teacher session.
@@ -12,22 +15,58 @@ export function RequireTeacher() {
 
 export default function TeacherLayout() {
   const navigate = useNavigate();
+  const handleApiError = useApiErrorHandler();
   const user = session.get()?.user;
+  const [exportError, setExportError] = useState('');
 
   function logout() {
     session.clear();
     navigate('/teacher/login', { replace: true });
   }
 
+  async function handleExport() {
+    setExportError('');
+    try {
+      await downloadAttemptsCsv();
+    } catch (err) {
+      setExportError(handleApiError(err));
+    }
+  }
+
   return (
-    <div className="teacher">
-      <header className="t-header">
-        <span className="t-brand">PPDK Learn · Teacher</span>
-        <span className="t-user">
-          {user?.name}
-          <button type="button" className="t-btn" onClick={logout}>Log out</button>
-        </span>
-      </header>
+    <div className="teacher t-shell">
+      <aside className="t-sidebar">
+        <div className="t-brand">
+          <span className="t-brand-mark" aria-hidden="true">P</span>
+          <span>
+            <strong>PPDK Learn</strong>
+            <small>Teacher</small>
+          </span>
+        </div>
+
+        <nav className="t-nav" aria-label="Teacher">
+          <p className="t-nav-label">Class</p>
+          <NavLink to="/teacher" end className="t-nav-item">
+            <Icon name="grid" /> Dashboard
+          </NavLink>
+          <button type="button" className="t-nav-item" onClick={handleExport}>
+            <Icon name="download" /> Export CSV
+          </button>
+          {exportError && <p className="t-error t-small" role="alert">{exportError}</p>}
+        </nav>
+
+        <div className="t-sidebar-user">
+          <span className="t-avatar t-avatar-teacher" aria-hidden="true">{user?.name?.[0] ?? 'T'}</span>
+          <span className="t-sidebar-name">
+            <strong>{user?.name}</strong>
+            <small>Teacher</small>
+          </span>
+          <button type="button" className="t-icon-btn" onClick={logout} aria-label="Log out" title="Log out">
+            <Icon name="logout" />
+          </button>
+        </div>
+      </aside>
+
       <main className="t-main">
         <Outlet />
       </main>

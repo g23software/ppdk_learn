@@ -50,3 +50,10 @@ export const mockSettings = {
   4: { sound: true, animation: 'none', buttonSize: 'large', theme: 'calm' },
   5: { sound: true, animation: 'reduced', buttonSize: 'large', theme: 'calm' },
 };
+
+// GET /api/activities
+export const mockActivities = [
+  { id: 'count-apples', category: 'numeracy', title: 'Count the apples' },
+  { id: 'letter-match', category: 'literacy', title: 'Match the letter' },
+  { id: 'colour-match', category: 'cognitive', title: 'Match the colours' },
+];

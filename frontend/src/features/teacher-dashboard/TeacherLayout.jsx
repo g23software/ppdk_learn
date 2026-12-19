@@ -18,6 +18,13 @@ export default function TeacherLayout() {
   const handleApiError = useApiErrorHandler();
   const user = session.get()?.user;
   const [exportError, setExportError] = useState('');
+  const [query, setQuery] = useState('');
+
+  function handleSearch(e) {
+    e.preventDefault();
+    const q = query.trim();
+    navigate(q ? `/teacher/children?q=${encodeURIComponent(q)}` : '/teacher/children');
+  }
 
   function logout() {
     session.clear();
@@ -44,11 +51,24 @@ export default function TeacherLayout() {
           </span>
         </div>
 
+        <form className="t-search t-sidebar-search" role="search" onSubmit={handleSearch}>
+          <Icon name="search" size={16} />
+          <label className="sr-only" htmlFor="t-sidebar-q">Search children</label>
+          <input id="t-sidebar-q" type="search" placeholder="Search children…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </form>
+
         <nav className="t-nav" aria-label="Teacher">
           <p className="t-nav-label">Class</p>
           <NavLink to="/teacher" end className="t-nav-item">
             <Icon name="grid" /> Dashboard
           </NavLink>
+          <NavLink to="/teacher/children" className="t-nav-item">
+            <Icon name="users" /> Children
+          </NavLink>
+          <NavLink to="/teacher/activities" className="t-nav-item">
+            <Icon name="puzzle" /> Activities
+          </NavLink>
+          <p className="t-nav-label t-nav-label-gap">Reports</p>
           <button type="button" className="t-nav-item" onClick={handleExport}>
             <Icon name="download" /> Export CSV
           </button>

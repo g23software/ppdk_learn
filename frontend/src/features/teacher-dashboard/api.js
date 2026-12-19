@@ -2,7 +2,7 @@
 // While an endpoint is not merged yet the server answers 404, so we fall back
 // to the fake data in mockData.js and set usingMock = true (shown as a banner).
 import { DEFAULT_SETTINGS } from '../../../../shared/contract.js';
-import { mockChildren, mockAttempts, mockSettings } from './mockData.js';
+import { mockChildren, mockAttempts, mockSettings, mockActivities } from './mockData.js';
 
 const SESSION_KEY = 'ppdk.teacher';
 
@@ -62,6 +62,10 @@ export async function staffLogin(username, password) {
   session.save(data);
   return data;
 }
+
+// #5 — the activity registry as the server knows it
+export const getActivities = () =>
+  withMock(async () => (await request('/activities')).json(), () => mockActivities);
 
 // #8
 export const getChildren = () =>

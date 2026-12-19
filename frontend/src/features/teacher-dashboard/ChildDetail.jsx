@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getChildren, getChildAttempts } from './api.js';
+import { getActivities, getChildren, getChildAttempts, getChildSettings } from './api.js';
+import { activityStats } from './stats.js';
 import { useApiErrorHandler } from './useApiErrorHandler.js';
-import { Avatar, Stars } from './ui.jsx';
+import { Avatar, CategoryTag, SensoryBadges, Stars } from './ui.jsx';
 import { Icon } from './Icon.jsx';
 import { formatDate, timeAgo } from './format.js';
 
@@ -11,15 +12,17 @@ export default function ChildDetail() {
   const handleApiError = useApiErrorHandler();
   const [child, setChild] = useState(null);
   const [attempts, setAttempts] = useState(null);
+  const [activities, setActivities] = useState([]);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    Promise.all([getChildren(), getChildAttempts(id)])
-      .then(([list, rows]) => {
+    Promise.all([getChildren(), getChildAttempts(id), getActivities()])
+      .then(([list, rows, acts]) => {
         const found = list.find((c) => String(c.id) === id);
         if (!found) return setError('Child not found.');
         setChild(found);
         setAttempts(rows);
+        setActivities(acts);
       })
       .catch((err) => setError(handleApiError(err)));
   }, [id, handleApiError]);
@@ -52,6 +55,34 @@ export default function ChildDetail() {
         <section className="t-stat">
           <h2 className="t-stat-label">Average score</h2>
           <p className="t-stat-value">{avg ?? '–'}{avg !== null && <span className="t-stat-unit">%</span>}</p>
+        </section>
+      </div>
+
+      <div className="t-grid t-grid-even">
+        <section className="t-panel">
+          <div className="t-panel-head">
+            <h2>Sensory profile</h2>
+            <Link className="t-link-sm" to={`/teacher/children/${child.id}/settings`} state={{ child }}>Change</Link>
+          </div>
+          <SensoryBadges settings={getChildSettings(child)} />
+          <p className="t-muted t-small">Applied on the child's tablet at the next login.</p>
+        </section>
+
+        <section className="t-panel">
+          <div className="t-panel-head"><h2>By activity</h2></div>
+          <table className="t-table t-table-compact">
+            <thead><tr><th>Activity</th><th className="t-num">Tries</th><th className="t-num">Avg score</th><th className="t-num">Stars</th></tr></thead>
+            <tbody>
+              {activityStats(activities, attempts).map((a) => (
+                <tr key={a.id}>
+                  <td><span className="t-person">{a.title} <CategoryTag category={a.category} /></span></td>
+                  <td className="t-num">{a.count}</td>
+                  <td className="t-num">{a.avgScore !== null ? `${a.avgScore}%` : '–'}</td>
+                  <td className="t-num">{a.stars}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
       </div>
 

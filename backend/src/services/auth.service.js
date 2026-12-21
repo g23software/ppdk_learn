@@ -2,7 +2,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { HttpError } from '../api/http-error.js';
-import { DEFAULT_SETTINGS } from '../../../shared/contract.js';
+import { parseSettings } from './settings.js';
 import * as users from '../repositories/user.repository.js';
 
 const TOKEN_LIFETIME = '8h';
@@ -24,11 +24,7 @@ export function verifyToken(token) {
 // Shape sent to the frontend. Never include secret_hash.
 function toPublicUser(row) {
   const user = { id: row.id, name: row.name, role: row.role, avatar: row.avatar ?? null };
-  if (row.role === 'child') {
-    let saved = {};
-    try { saved = JSON.parse(row.settings || '{}'); } catch { saved = {}; }
-    user.settings = { ...DEFAULT_SETTINGS, ...saved };
-  }
+  if (row.role === 'child') user.settings = parseSettings(row.settings);
   return user;
 }
 

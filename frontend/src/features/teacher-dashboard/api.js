@@ -40,12 +40,14 @@ async function request(path, options = {}) {
   return res;
 }
 
-// Runs the real call; on 404 (endpoint not merged yet) returns the mock instead.
+// Runs the real call; returns the mock only when the endpoint itself does not exist
+// (the server's catch-all answers 404 "Not found"). A real 404 such as
+// "Child not found" is a real error and must reach the page.
 async function withMock(realCall, mock) {
   try {
     return await realCall();
   } catch (err) {
-    if (err.status !== 404) throw err;
+    if (err.status !== 404 || err.message !== 'Not found') throw err;
     usingMock = true;
     return mock();
   }

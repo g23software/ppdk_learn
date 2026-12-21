@@ -31,3 +31,29 @@ export const saveAttempts = db.transaction((childId, attempts) => {
   upsertRewardStmt.run(childId, totalStars);
   return { saved, duplicates, totalStars };
 });
+
+// One child's attempts, newest first, with the activity title (#9).
+const listByChildStmt = db.prepare(`
+  SELECT a.id, a.activity_id AS activityId, act.title AS activityTitle,
+         a.score, a.stars, a.duration_ms AS durationMs, a.created_at AS createdAt
+  FROM attempts a
+  JOIN activities act ON act.id = a.activity_id
+  WHERE a.child_id = ?
+  ORDER BY a.created_at DESC`);
+
+// Every attempt with child name and activity title, for the CSV export (#11).
+const listAllForReportStmt = db.prepare(`
+  SELECT u.name AS child, act.title AS activity, a.score, a.stars,
+         a.duration_ms AS durationMs, a.created_at AS createdAt
+  FROM attempts a
+  JOIN users u ON u.id = a.child_id
+  JOIN activities act ON act.id = a.activity_id
+  ORDER BY u.name, a.created_at DESC`);
+
+const countByChildStmt = db.prepare(
+  `SELECT COUNT(*) AS count FROM attempts WHERE child_id = ?`);
+
+export const listByChild = (childId) => listByChildStmt.all(childId);
+export const listAllForReport = () => listAllForReportStmt.all();
+export const totalStars = (childId) => totalStarsStmt.get(childId).total;
+export const countByChild = (childId) => countByChildStmt.get(childId).count;

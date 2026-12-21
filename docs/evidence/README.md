@@ -5,7 +5,7 @@ Each row follows the chain the brief asks for: quality attribute → architectur
 
 | Quality attribute | Owner | Decision | Implementation | Evidence (file) | Status |
 | --- | --- | --- | --- | --- | --- |
-| Security (RBAC) | Aksu | AD5 | `backend/src/api/middleware/auth.js` | Test run 401 / 403 / 200: `security-tests.png` + test file in `tests/` | Pending |
+| Security (RBAC) | Aksu | AD5 | `backend/src/api/middleware/auth.js` | Test run 401 / 403 / 200: `security-tests.png` + `backend/tests/rbac.test.js` | Pending |
 | Usability / Accessibility | Denis | Accessibility & Settings module | `frontend/src/accessibility/`, theme CSS | `accessibility.md` (Lighthouse score + checklist), clip of one activity under two sensory profiles | Pending |
 | Modularity / Extensibility | Danil | AD3 | `frontend/src/activities/core/registry.js` | PR diff for the 4th activity (1 folder + 1 registry line): `modularity-pr-diff.png` | Pending |
 | Reliability / Offline | [Name 4] | AD1 + AD7 | `frontend/src/storage/`, `services/sync-manager` | Screen recording: offline → play → IndexedDB queue → online → queue empty → dashboard updated | Pending |

@@ -168,16 +168,19 @@ Response 200:
 ```json
 { "totalStars": 14, "badges": ["first-activity", "ten-stars"] }
 ```
+Badges are worked out from the attempts: `first-activity` (1+ attempt), `ten-stars` (10+ stars), `fifty-stars` (50+ stars).
 
 ### 8. GET /api/children
 Response 200:
 ```json
 [
   { "id": 2, "name": "Adam", "avatar": "cat", "totalStars": 14,
-    "attemptCount": 7, "lastActive": "2026-12-14T09:30:00.000Z" }
+    "attemptCount": 7, "lastActive": "2026-12-14T09:30:00.000Z",
+    "settings": { "sound": true, "animation": "full", "buttonSize": "large", "theme": "calm" } }
 ]
 ```
 `lastActive` is `null` if the child has no attempts yet.
+`settings` is the child's current sensory profile (missing keys filled with the defaults), so the teacher settings page can show it.
 
 ### 9. GET /api/children/:id/attempts
 Newest first. Response 200:
@@ -201,7 +204,8 @@ Response 200:
 Invalid value → 400. The child gets the new settings at their next login.
 
 ### 11. GET /api/reports/attempts.csv
-Response 200, `Content-Type: text/csv`:
+Response 200, `Content-Type: text/csv`, sent as a download (`Content-Disposition: attachment`).
+Text starting with `=`, `+`, `-` or `@` gets a leading `'` so Excel does not run it as a formula.
 ```
 child,activity,score,stars,durationSeconds,date
 Adam,Count the apples,80,2,45.2,2026-12-14T09:30:00.000Z

@@ -2,9 +2,9 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Home from './app/Home.jsx';
 import ChildLogin from './features/auth/ChildLogin.jsx';
 import ChildHome from './features/child-home/ChildHome.jsx';
+import ActivityPlay from './activities/core/ActivityPlay.jsx';
 import TeacherRoutes from './features/teacher-dashboard/TeacherRoutes.jsx';
 
-// Each part adds its own route here (child pages: M2, activities: M3).
 export default function App() {
   return (
     <BrowserRouter>
@@ -13,6 +13,7 @@ export default function App() {
         <Route path="/child/login" element={<ChildLogin />} />
         <Route path="/child/activities" element={<ChildHome />} />
         <Route path="/child/home" element={<Navigate to="/child/activities" replace />} />
+        <Route path="/child/play/:activityId" element={<ActivityPlay />} />
         <Route path="/teacher/*" element={<TeacherRoutes />} />
       </Routes>
     </BrowserRouter>

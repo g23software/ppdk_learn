@@ -35,3 +35,6 @@
 .motion-none .animal span, .motion-reduced .animal span { animation: none; }
 @media (prefers-reduced-motion: reduce) { .animal.happy span { animation: none; } }
 @media (max-width: 600px) { .choice { min-height: 110px; } .apples { grid-template-columns: repeat(var(--columns), 48px); gap: 22px 8px; } .apple { width: 40px; height: 40px; } .apple::before { left: 16px; } .dot { width: 60px; height: 60px; } .dot.big { width: 150px; height: 150px; } .animal span { font-size: 80px; } .letter-card { width: 130px; height: 130px; font-size: 90px; } }
+.theme-high-contrast, .theme-high-contrast.numeracy, .theme-high-contrast.literacy { --ink: #000; background: #fff; }
+.theme-high-contrast .pill, .theme-high-contrast .choice { background: #fff; color: #000; border-color: #000; }
+.theme-high-contrast .pill.primary, .theme-high-contrast .dots span.full { background: #000; color: #fff; }

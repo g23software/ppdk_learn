@@ -9,5 +9,5 @@ export const activityRegistry = Object.freeze([
   { id: 'letter-match', category: 'literacy', title: 'Match the letter', description: 'Find the letter shown at the top.', questionCount: 26, Component: MatchLetter },
   { id: 'colour-match', category: 'cognitive', title: 'Match the colours', description: 'Find the colour shown at the top.', questionCount: 7, Component: MatchColours },
 ]);
-
+export const listActivities = () => activityRegistry;
 export const getActivity = (id) => activityRegistry.find((activity) => activity.id === id);

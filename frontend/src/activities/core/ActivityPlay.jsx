@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { DEFAULT_SETTINGS, starsForScore } from '../../../../shared/contract.js';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { v4 as uuidv4 } from 'uuid';
+import { starsForScore } from '../../../../shared/contract.js';
+import { childSession } from '../../features/auth/authApi.js';
+import { readChildSettings } from '../../features/child-home/settings.js';
+import { saveAttempt } from '../../services/attempts.js';
 import { getActivity } from './registry.js';
 import { shuffled } from './shuffle.js';
 import './activities.css';
 
 const ROUNDS = 5;
 const NEXT_DELAY = 2200;
+const HOME = '/child/activities';
 
 function speak(text) {
   if (!('speechSynthesis' in window)) return;
@@ -24,12 +29,30 @@ function Game({ activity, settings, onReplay }) {
   const [done, setDone] = useState(false);
   const stage = useRef(null);
   const timer = useRef(null);
+  const startedAt = useRef(0);
   const Activity = activity.Component;
-  const stars = starsForScore(Math.max(0, 100 - mistakes * 20));
+  const score = Math.max(0, 100 - mistakes * 20);
+  const stars = starsForScore(score);
 
-  useEffect(() => () => {
-    window.clearTimeout(timer.current);
-    window.speechSynthesis?.cancel();
+  // When the last round ends, record one attempt (shared/API.md section 1).
+  useEffect(() => {
+    if (!done) return;
+    saveAttempt({
+      id: uuidv4(),
+      activityId: activity.id,
+      score,
+      stars,
+      durationMs: Math.round(Date.now() - startedAt.current),
+      createdAt: new Date().toISOString(),
+    });
+  }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    startedAt.current = Date.now();
+    return () => {
+      window.clearTimeout(timer.current);
+      window.speechSynthesis?.cancel();
+    };
   }, []);
 
   const say = (text) => { if (settings.sound) speak(text); };
@@ -53,9 +76,9 @@ function Game({ activity, settings, onReplay }) {
   }
 
   return (
-    <main className={`activity-page ${activity.category} size-${settings.buttonSize} motion-${settings.animation}`}>
+    <main className={`activity-page ${activity.category} size-${settings.buttonSize} motion-${settings.animation} theme-${settings.theme}`}>
       <header className="activity-top">
-        <Link className="pill" to="/">🏠 Home</Link>
+        <Link className="pill" to={HOME}>🏠 Home</Link>
         <div className="dots" role="img" aria-label={`${done ? ROUNDS : round} of ${ROUNDS} done`}>
           {Array.from({ length: ROUNDS }, (_, i) => <span key={i} className={done || i < round ? 'full' : ''} />)}
         </div>
@@ -67,7 +90,7 @@ function Game({ activity, settings, onReplay }) {
           <p className="stars" role="img" aria-label={`${stars} stars`}>{'⭐'.repeat(stars)}</p>
           <div className="done-actions">
             <button type="button" className="pill" onClick={onReplay}>Play again</button>
-            <Link className="pill primary" to="/">Choose a game</Link>
+            <Link className="pill primary" to={HOME}>Choose a game</Link>
           </div>
         </section>
       ) : (
@@ -80,11 +103,13 @@ function Game({ activity, settings, onReplay }) {
   );
 }
 
-// TODO: pass the logged-in child's settings here once child login exists.
-export default function ActivityPlay({ settings = DEFAULT_SETTINGS }) {
+export default function ActivityPlay() {
   const { activityId } = useParams();
   const [plays, setPlays] = useState(0);
+  const session = childSession.get();
+  if (!session?.token || session.user?.role !== 'child') return <Navigate to="/child/login" replace />;
+  const settings = readChildSettings(session.user);
   const activity = getActivity(activityId);
-  if (!activity) return <main className="activity-page"><h1>Activity not found</h1><Link className="pill" to="/">Home</Link></main>;
+  if (!activity) return <main className="activity-page"><h1>Activity not found</h1><Link className="pill" to={HOME}>Home</Link></main>;
   return <Game key={`${activityId}-${plays}`} activity={activity} settings={settings} onReplay={() => setPlays(plays + 1)} />;
 }

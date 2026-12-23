@@ -1,0 +1,285 @@
+/*
+  Sensory profile variables for every child screen.
+
+  These names are the shared contract for Member 2, Member 3 and Member 5.
+  They do not replace the teacher dashboard variables or the Vite page variables.
+
+  A component opts in by using the variables, or by adding .a11y-button / .a11y-surface.
+  Child home and child login already style themselves. This file does not override them.
+
+  Button minimums (also in defaults.js): large 64px, extra-large (xlarge) 96px.
+  Motion: full 220ms, reduced 80ms with no travel, none 0ms and no transition.
+*/
+
+:root {
+  --button-min-size: 64px;
+  --button-padding: 12px 18px;
+  --a11y-font-size: 20px;
+  --a11y-title-size: 32px;
+  --a11y-color-bg: #eef3ef;
+  --a11y-color-surface: #fffcf7;
+  --a11y-color-text: #1a2e26;
+  --a11y-color-muted: #3d5348;
+  --a11y-color-border: #b7c9be;
+  --a11y-color-accent: #0f5c38;
+  --a11y-color-accent-text: #ffffff;
+  --a11y-color-focus: #0f5c38;
+  --a11y-focus-ring: 3px solid #0f5c38;
+  --a11y-focus-offset: 3px;
+  --a11y-border-width: 2px;
+  --a11y-radius: 18px;
+  --animation-duration: 220ms;
+  --animation-distance: 8px;
+  --a11y-transition:
+    transform var(--animation-duration) ease,
+    opacity var(--animation-duration) ease,
+    background-color var(--animation-duration) ease,
+    color var(--animation-duration) ease,
+    border-color var(--animation-duration) ease;
+}
+
+html[data-button-size='large'] {
+  --button-min-size: 64px;
+  --a11y-font-size: 20px;
+  --a11y-title-size: 32px;
+}
+
+html[data-button-size='xlarge'],
+html[data-button-size='extra-large'] {
+  --button-min-size: 96px;
+  --button-padding: 16px 22px;
+  --a11y-font-size: 24px;
+  --a11y-title-size: 40px;
+}
+
+html[data-theme='calm'] {
+  --a11y-color-bg: #eef3ef;
+  --a11y-color-surface: #fffcf7;
+  --a11y-color-text: #1a2e26;
+  --a11y-color-muted: #3d5348;
+  --a11y-color-border: #b7c9be;
+  --a11y-color-accent: #0f5c38;
+  --a11y-color-accent-text: #ffffff;
+  --a11y-color-focus: #0f5c38;
+  --a11y-focus-ring: 3px solid #0f5c38;
+  --a11y-border-width: 2px;
+}
+
+html[data-theme='high-contrast'] {
+  --a11y-color-bg: #ffffff;
+  --a11y-color-surface: #ffffff;
+  --a11y-color-text: #000000;
+  --a11y-color-muted: #000000;
+  --a11y-color-border: #000000;
+  --a11y-color-accent: #000000;
+  --a11y-color-accent-text: #ffffff;
+  --a11y-color-focus: #000000;
+  --a11y-focus-ring: 4px solid #000000;
+  --a11y-border-width: 3px;
+}
+
+html[data-animation='full'] {
+  --animation-duration: 220ms;
+  --animation-distance: 8px;
+  --a11y-transition:
+    transform var(--animation-duration) ease,
+    opacity var(--animation-duration) ease,
+    background-color var(--animation-duration) ease,
+    color var(--animation-duration) ease,
+    border-color var(--animation-duration) ease;
+}
+
+html[data-animation='reduced'] {
+  --animation-duration: 80ms;
+  --animation-distance: 0px;
+  --a11y-transition:
+    opacity var(--animation-duration) ease,
+    background-color var(--animation-duration) ease,
+    color var(--animation-duration) ease,
+    border-color var(--animation-duration) ease;
+}
+
+html[data-animation='none'] {
+  --animation-duration: 0ms;
+  --animation-distance: 0px;
+  --a11y-transition: none;
+}
+
+/* The browser request wins over a saved "full" profile even before JS runs. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --animation-duration: 80ms;
+    --animation-distance: 0px;
+  }
+
+  html[data-animation='full'] {
+    --animation-duration: 80ms;
+    --animation-distance: 0px;
+  }
+
+  html[data-animation='none'] {
+    --animation-duration: 0ms;
+    --animation-distance: 0px;
+    --a11y-transition: none;
+  }
+
+  html[data-animation='full'] .a11y-button:active {
+    transform: none;
+  }
+}
+
+.a11y-surface {
+  background: var(--a11y-color-bg);
+  color: var(--a11y-color-text);
+  font-size: var(--a11y-font-size);
+}
+
+.a11y-button {
+  box-sizing: border-box;
+  min-width: var(--button-min-size);
+  min-height: var(--button-min-size);
+  padding: var(--button-padding);
+  border-radius: var(--a11y-radius);
+  border: var(--a11y-border-width) solid var(--a11y-color-border);
+  background: var(--a11y-color-accent);
+  color: var(--a11y-color-accent-text);
+  font: 700 var(--a11y-font-size) / 1.2 system-ui, 'Segoe UI', Roboto, sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: var(--a11y-transition);
+}
+
+.a11y-button:focus {
+  outline: none;
+}
+
+.a11y-button:focus-visible {
+  outline: var(--a11y-focus-ring);
+  outline-offset: var(--a11y-focus-offset);
+}
+
+html[data-animation='full'] .a11y-button:active {
+  transform: translateY(var(--animation-distance));
+}
+
+html[data-animation='reduced'] .a11y-button:active {
+  opacity: 0.88;
+  transform: none;
+}
+
+html[data-animation='none'] .a11y-button,
+html[data-animation='none'] .a11y-button:hover,
+html[data-animation='none'] .a11y-button:active {
+  transition: none;
+  transform: none;
+  animation: none;
+}
+
+html[data-theme='high-contrast'] .a11y-button {
+  background: #000000;
+  color: #ffffff;
+  border-color: #000000;
+}
+
+/* Preview page only. Not used by child home or the teacher dashboard. */
+.a11y-preview {
+  box-sizing: border-box;
+  min-height: 100vh;
+  margin: 0;
+  padding: 28px 20px 48px;
+  background: var(--a11y-color-bg);
+  color: var(--a11y-color-text);
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-size: var(--a11y-font-size);
+  line-height: 1.35;
+}
+
+.a11y-preview * {
+  box-sizing: border-box;
+}
+
+.a11y-preview h1 {
+  margin: 0 0 8px;
+  font-size: var(--a11y-title-size);
+  line-height: 1.15;
+  color: var(--a11y-color-text);
+}
+
+.a11y-preview p {
+  margin: 0;
+  color: var(--a11y-color-muted);
+}
+
+.a11y-preview-wrap {
+  width: min(880px, 100%);
+  margin: 0 auto;
+  display: grid;
+  gap: 20px;
+}
+
+.a11y-card {
+  background: var(--a11y-color-surface);
+  color: var(--a11y-color-text);
+  border: var(--a11y-border-width) solid var(--a11y-color-border);
+  border-radius: 24px;
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.a11y-card h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--a11y-color-text);
+}
+
+.a11y-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.a11y-choice {
+  background: var(--a11y-color-surface);
+  color: var(--a11y-color-text);
+}
+
+.a11y-choice[aria-pressed='true'] {
+  background: var(--a11y-color-accent);
+  color: var(--a11y-color-accent-text);
+  border-color: var(--a11y-color-accent);
+}
+
+.a11y-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.a11y-facts li {
+  border: var(--a11y-border-width) solid var(--a11y-color-border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: var(--a11y-color-surface);
+}
+
+.a11y-facts span {
+  display: block;
+  font-size: 14px;
+  color: var(--a11y-color-muted);
+}
+
+.a11y-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--a11y-color-accent-text);
+  display: inline-block;
+}

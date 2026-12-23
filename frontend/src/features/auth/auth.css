@@ -1,0 +1,105 @@
+/* Child login: "garden play blocks". Still scenery, chunky pressable keys. */
+.child-auth {
+  --touch: clamp(72px, 10vw, 112px);
+  --ink: #17324d;
+  --sky: #cfeafb;
+  --surface: #ffffff;
+  --edge: #b7cbdc;
+  --accent: #1d6b4f;
+  --accent-edge: #0f4431;
+  --motion: 90ms;
+  flex: 1; width: 100%; min-height: 100svh;
+  display: flex; justify-content: center; align-items: flex-start;
+  padding: clamp(16px, 4vh, 48px) 16px 140px;
+  color: var(--ink); color-scheme: light;
+  font: clamp(1.2rem, 2.2vw, 1.5rem)/1.35 ui-rounded, 'Nunito', 'Trebuchet MS', system-ui, sans-serif;
+  text-align: center;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath fill='%23a9d98b' d='M0 90Q250 0 560 90T1200 60V200H0Z'/%3E%3Cpath fill='%237fc178' d='M0 150Q300 70 650 145T1200 120V200H0Z'/%3E%3C/svg%3E") bottom / 100% 180px no-repeat,
+    radial-gradient(circle at 88% 9%, #ffd45c 0 46px, #ffe9a8 47px 62px, transparent 63px),
+    linear-gradient(var(--sky), #f4fbff);
+}
+.child-auth[data-button-size='xlarge'] { --touch: clamp(88px, 12vw, 136px); font-size: clamp(1.4rem, 2.6vw, 1.8rem); }
+.child-auth[data-animation='none'], .child-auth[data-animation='reduced'] { --motion: 0ms; }
+.child-auth * { box-sizing: border-box; }
+.child-panel { width: min(760px, 100%); }
+.child-header { margin-bottom: 24px; }
+.child-kicker { margin: 0 0 4px; font-weight: 800; color: var(--accent); }
+.child-auth h1 { margin: 0; color: var(--ink); font-size: clamp(2.3rem, 6vw, 3.6rem); font-weight: 800; line-height: 1.1; outline: none; }
+.child-instruction { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 14px; }
+.child-instruction p { margin: 0; max-width: 24ch; padding: 12px 22px; border-radius: 24px; background: var(--surface); font-weight: 700; }
+
+.child-auth button {
+  font: inherit; font-weight: 800; color: var(--ink);
+  min-width: var(--touch); min-height: var(--touch); padding: 10px 16px;
+  display: inline-flex; justify-content: center; align-items: center; gap: 10px;
+  background: var(--surface); border: 3px solid var(--edge); border-bottom-width: 9px; border-radius: 26px;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--motion) ease;
+}
+.child-auth button:active:not(:disabled) { transform: translateY(5px); border-bottom-width: 4px; }
+.child-auth button:disabled { cursor: default; opacity: .5; }
+.child-auth button:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+.child-auth .child-speaker { width: var(--touch); padding: 0; flex: none; border-radius: 50%; }
+.child-icon { width: 34px; height: 34px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.profile-cat { --tone: #b9ead0; --tone-edge: #4fa57a; color: #12553a; }
+.profile-star { --tone: #ffe08a; --tone-edge: #d79a12; color: #7a4300; }
+.profile-car { --tone: #b8dcfb; --tone-edge: #3f86c4; color: #134a75; }
+.profile-friend { --tone: #dccffb; --tone-edge: #8a6fd0; color: #45307c; }
+.profile-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+.child-auth .profile-button { flex: 0 1 210px; min-width: 140px; flex-direction: column; padding: 20px 12px; background: var(--tone); border-color: var(--tone-edge); border-radius: 36px; }
+.avatar-svg { width: var(--touch); height: var(--touch); fill: currentColor; }
+.profile-button .avatar-svg { width: calc(var(--touch) * 1.25); height: calc(var(--touch) * 1.25); padding: 10px; border-radius: 50%; background: #fff; }
+.avatar-mark { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.profile-name { font-size: 1.3em; color: var(--ink); }
+.child-chip { width: calc(var(--touch) * 1.4); aspect-ratio: 1; margin: 0 auto 12px; display: grid; place-items: center; border-radius: 50%; background: var(--tone); border: 6px solid #fff; }
+.child-chip .avatar-svg { width: 70%; height: 70%; }
+
+.pin-pad { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.pin-dots { display: flex; gap: 14px; padding: 12px 20px; border-radius: 999px; background: #fff; }
+.pin-dot { width: 34px; height: 34px; border-radius: 50%; border: 4px dashed #6f8aa3; }
+.pin-dot.filled { border: 4px solid #a86a00; background: #ffc933; }
+.pin-grid { width: min(100%, calc(var(--touch) * 3 + 32px)); display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.child-auth .pin-key { min-width: 0; padding: 0; font-size: calc(var(--touch) * .45); }
+.child-auth .pin-tool { background: #ffe1d6; border-color: #d98a6f; }
+.child-auth .pin-go { background: var(--accent); border-color: var(--accent-edge); color: #fff; }
+.child-auth .child-wide { width: min(100%, calc(var(--touch) * 3 + 32px)); }
+.child-auth .child-back { margin-top: 16px; }
+.child-status { display: inline-block; margin: 14px 0; padding: 10px 20px; border-radius: 18px; background: #fff; font-weight: 800; }
+.child-status-block { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.child-error { width: min(100%, 440px); margin: 0 auto 14px; padding: 14px 18px; border: 3px solid #c4574a; border-radius: 20px; background: #fff0ed; color: #85271d; font-weight: 800; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.child-auth[data-theme='high-contrast'] { --ink: #000; background: #fff; }
+.child-auth[data-theme='high-contrast'] :is(button, .child-chip, .child-error, .child-instruction p, .pin-dots, .child-kicker, .profile-name) { background: #fff; color: #000; border-color: #000; }
+.child-auth[data-theme='high-contrast'] .pin-go:not(:disabled), .child-auth[data-theme='high-contrast'] .pin-dot.filled { background: #000; color: #fff; border-color: #000; }
+.child-auth[data-theme='high-contrast'] .pin-dot { border-color: #000; }
+.child-auth[data-theme='high-contrast'] .avatar-svg { color: #000; }
+@media (prefers-reduced-motion: reduce) { .child-auth { --motion: 0ms; } }
+
+/* PIN step: everything on one screen, sized from the screen height. */
+.child-auth[data-step='pin'] { --key: clamp(64px, calc((100svh - 340px) / 4), var(--touch)); padding: 12px 10px; }
+.child-auth[data-step='pin'] .child-panel { position: relative; }
+.child-auth[data-step='pin'] .child-header { margin-bottom: 12px; }
+.child-auth[data-step='pin'] .child-chip { width: 72px; margin-bottom: 4px; }
+.child-auth[data-step='pin'] h1 { font-size: 2rem; }
+.child-auth[data-step='pin'] .child-instruction { margin-top: 8px; gap: 8px; }
+.child-auth[data-step='pin'] .child-instruction p { margin: 0; width: auto; padding: 8px 14px; font-size: 1rem; }
+.child-auth[data-step='pin'] .child-instruction .child-error { background: #fff0ed; }
+.child-auth[data-step='pin'] .child-speaker { width: 64px; min-width: 64px; min-height: 64px; }
+.child-auth[data-step='pin'] .pin-pad { gap: 10px; }
+.child-auth[data-step='pin'] .pin-dots { padding: 8px 16px; }
+.child-auth[data-step='pin'] .pin-grid { width: min(100%, calc(var(--key) * 3.6)); gap: 10px; }
+.child-auth[data-step='pin'] .pin-key { min-height: var(--key); height: var(--key); font-size: calc(var(--key) * .45); }
+.child-auth[data-step='pin'] .pin-tool { flex-direction: column; gap: 0; font-size: .8rem; line-height: 1; }
+.child-auth[data-step='pin'] .pin-tool .child-icon { width: 28px; height: 28px; }
+.child-auth[data-step='pin'] .child-back { position: absolute; top: 4px; left: max(0px, calc(50% - var(--key) * 1.8)); width: 64px; min-width: 64px; height: 64px; min-height: 64px; margin: 0; padding: 0; border-width: 3px; border-radius: 50%; }
+@media (max-height: 660px) { .child-auth[data-step='pin'] .child-chip { display: none; } .child-auth[data-step='pin'] h1 { padding: 0 90px; } }
+@media (orientation: landscape) and (max-height: 560px) {
+  .child-auth[data-step='pin'] { --key: clamp(60px, calc((100svh - 70px) / 4), var(--touch)); }
+  .child-auth[data-step='pin'] .child-panel { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 12px; }
+  .child-auth[data-step='pin'] .child-header { margin: 0; padding-top: 60px; }
+  .child-auth[data-step='pin'] h1 { padding: 0; }
+  .child-auth[data-step='pin'] .child-back { left: 0; }
+}

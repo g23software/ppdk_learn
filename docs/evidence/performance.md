@@ -100,10 +100,14 @@
 | 74 | correct | 18 |
 | 75 | correct | 17 |
 
-## Screenshots
 ## Discussion
 
-74 of 75 taps (98.7%) gave feedback in under 100 ms. The average was 18.8 ms and the 95th percentile 21 ms, which is about one screen frame (16.7 ms at 60 Hz). One tap took 106 ms. We kept it in the results instead of removing it. A single slow tap like this is usually caused by the browser doing other work at that moment (for example garbage collection). This was measured in Safari on a MacBook Air without CPU throttling, so a low-cost tablet would be slower. Testing on a real tablet would be the next step.
-- `performance-timing-page.png`: the timing page after 50+ taps
-- `performance-lighthouse.png`: Lighthouse performance score
-- `performance-devtools.png`: DevTools Performance recording of one tap
+74 of 75 taps (98.7%) gave feedback in under 100 ms. The average was 18.8 ms and the 95th percentile 21 ms, which is about one screen frame (16.7 ms at 60 Hz).
+
+The only slow tap was tap #1 (106 ms), the very first tap after the page loaded. This is a cold start: the browser wakes up the audio system and draws the feedback layer for the first time. Every tap after it stayed between 16 and 33 ms. We kept tap #1 in the results instead of removing it.
+
+This was measured in Safari on a MacBook Air without CPU throttling, so a low-cost tablet would be slower. Testing on a real tablet would be the next step.
+
+## Screenshots
+
+- `performance-timing-page.png`: the timing page after 75 taps

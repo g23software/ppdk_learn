@@ -24,6 +24,9 @@
 .count-dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
 .dot { width: 100px; height: 100px; border: 4px solid var(--ink); border-radius: 50%; background: var(--swatch); }
 .dot.big { width: 220px; height: 220px; }
+.emotion-face { display: grid; width: clamp(180px, 35vw, 280px); height: clamp(180px, 35vw, 280px); margin: 12px auto 24px; place-items: center; border: 6px solid var(--ink); border-radius: 50%; background: #fff4c2; font-size: clamp(110px, 22vw, 190px); line-height: 1; }
+.emotion-scenario { font-size: clamp(58px, 10vw, 88px); line-height: 1.1; }
+.emotion-label { max-width: 15ch; font-size: clamp(21px, 3vw, 28px); line-height: 1.25; }
 .colour-name { font-size: 28px; }
 .animal { display: flex; flex-direction: column; align-items: center; padding: 8px 28px; border: 0; background: none; color: var(--ink); font: 700 34px Andika, system-ui, sans-serif; cursor: pointer; }
 .animal span { font-size: 130px; line-height: 1.2; }
@@ -37,4 +40,5 @@
 @media (max-width: 600px) { .choice { min-height: 110px; } .apples { grid-template-columns: repeat(var(--columns), 48px); gap: 22px 8px; } .apple { width: 40px; height: 40px; } .apple::before { left: 16px; } .dot { width: 60px; height: 60px; } .dot.big { width: 150px; height: 150px; } .animal span { font-size: 80px; } .letter-card { width: 130px; height: 130px; font-size: 90px; } }
 .theme-high-contrast, .theme-high-contrast.numeracy, .theme-high-contrast.literacy { --ink: #000; background: #fff; }
 .theme-high-contrast .pill, .theme-high-contrast .choice { background: #fff; color: #000; border-color: #000; }
+.theme-high-contrast .emotion-face { background: #fff; border-color: #000; }
 .theme-high-contrast .pill.primary, .theme-high-contrast .dots span.full { background: #000; color: #fff; }

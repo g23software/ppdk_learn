@@ -1,0 +1,103 @@
+/* Feedback & rewards (M5). Only transform and opacity are animated: the browser
+   can run them on the GPU without recalculating the layout, so they stay smooth
+   on a cheap tablet. Sizes fall back to 64 px if the theme file (M2) is not loaded. */
+
+.fb-layer {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none; /* never blocks the next tap */
+  z-index: 1000;
+}
+
+.fb-bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 40px;
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  will-change: transform, opacity;
+}
+.fb-correct { border: 6px solid #3a9d5d; }
+.fb-try { border: 6px solid #e0a43a; }
+.fb-icon { font-size: 72px; line-height: 1; }
+.fb-text { font-size: 28px; font-weight: 600; color: #222; }
+
+/* Animation levels follow the child's "animation" setting */
+.fb-full .fb-bubble { animation: fb-pop 0.9s ease-out both; }
+.fb-reduced .fb-bubble { animation: fb-fade 0.7s ease-out both; }
+.fb-none .fb-bubble { animation: none; }
+
+@keyframes fb-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  25% { transform: scale(1.1); opacity: 1; }
+  40% { transform: scale(1); }
+  80% { opacity: 1; }
+  100% { transform: scale(1); opacity: 0; }
+}
+@keyframes fb-fade {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Stars at the end of an activity */
+.fb-result { margin: 24px auto; padding: 24px; }
+.fb-stars { display: flex; justify-content: center; gap: 16px; }
+.fb-star { font-size: 80px; line-height: 1; color: #d9d9d9; }
+.fb-star-on { color: #f5b301; }
+.fb-full .fb-star-on { animation: fb-star 0.5s ease-out both; }
+.fb-reduced .fb-star-on { animation: fb-fade-in 0.4s ease-out both; }
+@keyframes fb-star {
+  0% { transform: scale(0) rotate(-30deg); opacity: 0; }
+  70% { transform: scale(1.2) rotate(0); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes fb-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.fb-result-text { font-size: 32px; font-weight: 600; margin: 16px 0; color: #222; }
+
+/* Big, touch-friendly buttons (at least 64 x 64 px) */
+.fb-big-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: var(--button-size, 64px);
+  min-height: var(--button-size, 64px);
+  padding: 0 28px;
+  font-size: 28px;
+  border: 0;
+  border-radius: 20px;
+  background: #4a7fd4;
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  touch-action: manipulation; /* removes the old 300 ms double-tap delay on tablets */
+}
+.fb-big-button:active { transform: scale(0.96); }
+
+/* Rewards page */
+.fb-page { padding: 24px; }
+.fb-title { margin: 16px 0; }
+.fb-demo { background: #fff4d6; padding: 8px; border-radius: 8px; }
+.fb-total { font-size: 64px; font-weight: 700; color: #222; margin: 16px 0; }
+.fb-badges { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 24px 0; }
+.fb-badge { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px; min-width: 120px; border-radius: 20px; background: #f1f1f1; opacity: 0.6; }
+.fb-badge-on { background: #fff4d6; opacity: 1; }
+.fb-badge-icon { font-size: 48px; }
+
+/* Timing page */
+.fb-apples { font-size: 56px; margin: 16px 0; }
+.fb-choices { display: flex; justify-content: center; gap: 24px; margin-bottom: 24px; }
+.fb-table { margin: 16px auto; border-collapse: collapse; }
+.fb-table th, .fb-table td { border: 1px solid #ccc; padding: 6px 12px; }
+.fb-pass td { background: #e3f5e8; }
+.fb-fail td { background: #fde4e1; }
+.fb-tools { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.fb-tools button { padding: 10px 16px; font-size: 16px; cursor: pointer; }
+.fb-list { text-align: left; display: inline-block; }

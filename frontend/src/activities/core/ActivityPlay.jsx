@@ -7,6 +7,7 @@ import { readChildSettings } from '../../features/child-home/settings.js';
 import { saveAttempt } from '../../services/attempts.js';
 import { getActivity } from './registry.js';
 import { shuffled } from './shuffle.js';
+import StarsResult from '../../features/feedback/StarsResult.jsx';
 import './activities.css';
 
 const ROUNDS = 5;
@@ -87,7 +88,7 @@ function Game({ activity, settings, onReplay }) {
       {done ? (
         <section className="stage" aria-live="polite">
           <h1>Well done!</h1>
-          <p className="stars" role="img" aria-label={`${stars} stars`}>{'⭐'.repeat(stars)}</p>
+          <StarsResult score={score} showText={false} />
           <div className="done-actions">
             <button type="button" className="pill" onClick={onReplay}>Play again</button>
             <Link className="pill primary" to={HOME}>Choose a game</Link>

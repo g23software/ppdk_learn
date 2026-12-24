@@ -1,12 +1,14 @@
 import { useState } from 'react';
+import { giveFeedback } from '../../features/feedback/feedback.js';
 
 // The three big answer buttons used by every game.
 export default function Choices({ options, onAnswer }) {
   const [wrong, setWrong] = useState([]);
   const [solved, setSolved] = useState(false);
 
-  function choose(option) {
+  function choose(option, event) {
     if (solved) return;
+    giveFeedback(option.correct, event); // M5: sound + animation first, in the tap itself (AD4)
     if (option.correct) setSolved(true);
     else setWrong((list) => [...list, option.key]);
     onAnswer(option.correct, option.praise);
@@ -21,7 +23,7 @@ export default function Choices({ options, onAnswer }) {
           aria-label={option.label}
           disabled={wrong.includes(option.key)}
           className={`choice${option.correct && (solved || wrong.length) ? ' glow' : ''}`}
-          onClick={() => choose(option)}
+          onClick={(event) => choose(option, event)}
         >
           {option.content}
         </button>

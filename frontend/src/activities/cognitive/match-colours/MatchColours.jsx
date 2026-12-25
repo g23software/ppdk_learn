@@ -3,16 +3,17 @@ import { shuffled } from '../../core/shuffle.js';
 import Choices from '../../core/Choices.jsx';
 
 const colours = [
-  { name: 'red', value: '#c9362c' },
-  { name: 'orange', value: '#ef7d1a' },
-  { name: 'yellow', value: '#f2c318' },
-  { name: 'green', value: '#2e9e68' },
-  { name: 'blue', value: '#2368c4', family: 'cool' },
-  { name: 'indigo', value: '#322a7a', family: 'cool' },
-  { name: 'violet', value: '#b566d9', family: 'cool' },
+  { name: 'red', value: '#ff0000' },
+  { name: 'orange', value: '#ff7f00' },
+  { name: 'yellow', value: '#ffd700' },
+  { name: 'green', value: '#00a550' },
+  { name: 'blue', value: '#0000ff', family: 'cool' },
+  { name: 'violet', value: '#8b00ff', family: 'cool' },
+  { name: 'black', value: '#000000' },
+  { name: 'white', value: '#ffffff' },
 ];
 
-// Look-alike colours (blue, indigo, violet) never appear together.
+// Similar cool colours never appear together as choices.
 function pick(answer) {
   const chosen = [answer];
   for (const colour of shuffled(colours)) {

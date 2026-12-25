@@ -31,6 +31,7 @@ const ICON_BY_ID = {
   'count-apples': 'apples',
   'letter-match': 'letter',
   'colour-match': 'colours',
+  'match-emotion': 'shapes',
 };
 
 const ICON_BY_CATEGORY = {
@@ -44,6 +45,7 @@ export const MOCK_ACTIVITIES = [
   { id: 'count-apples', category: 'numeracy', title: 'Count the apples', icon: 'apples' },
   { id: 'letter-match', category: 'literacy', title: 'Match the letter', icon: 'letter' },
   { id: 'colour-match', category: 'cognitive', title: 'Match the colours', icon: 'colours' },
+  { id: 'match-emotion', category: 'cognitive', title: 'Match the Emotion', icon: 'shapes' },
 ];
 
 export function activityPlayPath(activityId) {

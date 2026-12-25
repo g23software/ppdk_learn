@@ -14,10 +14,11 @@ const NEXT_DELAY = 2200;
 const HOME = '/child/activities';
 
 function speak(text) {
-  if (!('speechSynthesis' in window)) return;
+  if (!text || !window.speechSynthesis) return;
   window.speechSynthesis.cancel();
   const voice = new SpeechSynthesisUtterance(text);
-  voice.rate = 0.8;
+  voice.lang = 'en-US';
+  voice.rate = 0.92;
   window.speechSynthesis.speak(voice);
 }
 
@@ -58,20 +59,24 @@ function Game({ activity, settings, onReplay }) {
   const say = (text) => { if (settings.sound) speak(text); };
   const hear = () => say(stage.current.querySelector('h1').dataset.say);
 
-  function answer(isCorrect, praise = 'Yes!') {
+  function advance() {
+    setMessage('');
+    if (round + 1 === ROUNDS) setDone(true);
+    else setRound(round + 1);
+  }
+
+  function answer(isCorrect, praise = 'Yes!', spokenLabel) {
     if (!isCorrect) {
       setMistakes((count) => count + 1);
       setMessage('Try again');
-      say('Try again');
+      say(spokenLabel ? `${spokenLabel}. Try again.` : 'Try again');
       return;
     }
     setMessage(praise);
-    say(praise);
+    say(spokenLabel ? `${spokenLabel}. ${praise}` : praise);
     navigator.vibrate?.(18);
     timer.current = window.setTimeout(() => {
-      setMessage('');
-      if (round + 1 === ROUNDS) setDone(true);
-      else setRound(round + 1);
+      advance();
     }, NEXT_DELAY);
   }
 

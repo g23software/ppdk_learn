@@ -69,5 +69,8 @@ export async function loginChild(childId, pin) {
     throw new ApiError(403, 'This login is for children only');
   }
   childSession.save(data);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('ppdk:child-session-ready'));
+  }
   return data;
 }

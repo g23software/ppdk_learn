@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { session, usingMock } from './api.js';
 import { buildOverview, INACTIVE_DAYS, LOW_SCORE, RANGES } from './stats.js';
 import { useClassData } from './useClassData.js';
@@ -56,6 +56,7 @@ function AttemptsChart({ days }) {
 }
 
 export default function TeacherDashboard() {
+  const navigate = useNavigate();
   const { children, activities, loadedAt, error } = useClassData();
   const [rangeId, setRangeId] = useState('7');
   const range = RANGES.find((r) => r.id === rangeId);
@@ -155,16 +156,22 @@ export default function TeacherDashboard() {
             </thead>
             <tbody>
               {rows.map((c) => (
-                <tr key={c.id}>
-                  <td><span className="t-person"><Avatar child={c} size={34} />{c.name}</span></td>
+                <tr key={c.id} className="t-row-link" onClick={() => navigate(`/teacher/children/${c.id}`)}>
+                  <td>
+                    <Link className="t-person" to={`/teacher/children/${c.id}`} onClick={(e) => e.stopPropagation()}>
+                      <Avatar child={c} size={34} />{c.name}
+                    </Link>
+                  </td>
                   <td className="t-num">{c.rangeStars}</td>
                   <td className="t-num">{c.ranged.length}</td>
                   <td className="t-num">{c.avgScore !== null ? `${c.avgScore}%` : '–'}</td>
                   <td>{timeAgo(c.lastActive)}</td>
                   <td>
                     <div className="t-actions">
-                      <Link className="t-btn t-btn-sm" to={`/teacher/children/${c.id}`}>Attempts</Link>
-                      <Link className="t-btn t-btn-sm" to={`/teacher/children/${c.id}/settings`} state={{ child: c }}>Settings</Link>
+                      <Link className="t-btn t-btn-sm" to={`/teacher/children/${c.id}/settings`} state={{ child: c }}
+                        onClick={(e) => e.stopPropagation()}>
+                        <Icon name="settings" size={14} /> Settings
+                      </Link>
                     </div>
                   </td>
                 </tr>

@@ -5,11 +5,48 @@ import { getChildren, getChildSettings, saveChildSettings } from './api.js';
 import { useApiErrorHandler } from './useApiErrorHandler.js';
 import { Icon } from './Icon.jsx';
 
-const LABELS = {
-  animation: { full: 'Full', reduced: 'Reduced', none: 'None' },
-  buttonSize: { large: 'Large', xlarge: 'Extra large' },
-  theme: { calm: 'Calm', 'high-contrast': 'High contrast' },
-};
+// What each setting does on the child's tablet (applied by src/accessibility),
+// so the teacher can choose without guessing. Sizes match accessibility/defaults.js.
+const GROUPS = [
+  {
+    key: 'sound',
+    title: 'Sound',
+    about: 'Sounds that play when the child taps an answer and gets feedback.',
+    options: {
+      true: { label: 'On', hint: 'Feedback sounds play after each answer.' },
+      false: { label: 'Off', hint: 'Silent. Feedback is shown on screen only. For children upset by noise.' },
+    },
+  },
+  {
+    key: 'animation',
+    title: 'Animation',
+    about: 'How much buttons, stars and rewards move on screen.',
+    options: {
+      full: { label: 'Full', hint: 'Things slide and bounce. The most lively.' },
+      reduced: { label: 'Reduced', hint: 'Quick fades only, nothing slides. For children distracted by movement.' },
+      none: { label: 'None', hint: 'Everything changes at once, no movement. For children very sensitive to motion.' },
+    },
+    note: 'If the tablet itself asks for less motion, Full is shown as Reduced.',
+  },
+  {
+    key: 'buttonSize',
+    title: 'Button size',
+    about: 'How big the answer buttons and their text are.',
+    options: {
+      large: { label: 'Large', hint: '64 px buttons, 20 px text. Fine for most children.' },
+      xlarge: { label: 'Extra large', hint: '96 px buttons, 24 px text. For children who find tapping hard or have low vision.' },
+    },
+  },
+  {
+    key: 'theme',
+    title: 'Theme',
+    about: 'The colours of the child\'s screens.',
+    options: {
+      calm: { label: 'Calm', hint: 'Soft green and cream. Gentle on the eyes.' },
+      'high-contrast': { label: 'High contrast', hint: 'Black on white with thick borders. For low vision or children who need very clear edges.' },
+    },
+  },
+];
 
 export default function ChildSettings() {
   const { id } = useParams();
@@ -64,29 +101,33 @@ export default function ChildSettings() {
 
       {settings && (
         <form className="t-panel t-settings" onSubmit={handleSubmit}>
-          <fieldset>
-            <legend>Sound</legend>
-            <label className="t-check">
-              <input type="checkbox" checked={settings.sound} onChange={(e) => update('sound', e.target.checked)} />
-              Play sounds
-            </label>
-          </fieldset>
-
-          {['animation', 'buttonSize', 'theme'].map((key) => (
-            <fieldset key={key}>
-              <legend>{{ animation: 'Animation', buttonSize: 'Button size', theme: 'Theme' }[key]}</legend>
-              {SETTING_OPTIONS[key].map((value) => (
-                <label key={value} className="t-radio">
-                  <input
-                    type="radio"
-                    name={key}
-                    value={value}
-                    checked={settings[key] === value}
-                    onChange={() => update(key, value)}
-                  />
-                  {LABELS[key][value] ?? value}
-                </label>
-              ))}
+          {GROUPS.map((g) => (
+            <fieldset key={g.key} aria-describedby={`about-${g.key}`}>
+              <legend>{g.title}</legend>
+              <p id={`about-${g.key}`} className="t-setting-about">{g.about}</p>
+              <div className="t-setting-options">
+                {SETTING_OPTIONS[g.key].map((value) => {
+                  const opt = g.options[String(value)] ?? { label: String(value), hint: '' };
+                  const hintId = `hint-${g.key}-${value}`;
+                  return (
+                    <label key={String(value)} className="t-radio t-setting-option">
+                      <input
+                        type="radio"
+                        name={g.key}
+                        value={String(value)}
+                        checked={settings[g.key] === value}
+                        onChange={() => update(g.key, value)}
+                        aria-describedby={hintId}
+                      />
+                      <span>
+                        <strong>{opt.label}</strong>
+                        <span id={hintId} className="t-setting-hint">{opt.hint}</span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              {g.note && <p className="t-muted t-small">{g.note}</p>}
             </fieldset>
           ))}
 

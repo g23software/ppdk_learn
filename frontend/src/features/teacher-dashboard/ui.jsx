@@ -1,5 +1,7 @@
+import { useId, useState } from 'react';
 import ChildPicture from '../auth/Avatar.jsx';
 import { avatarTone } from '../auth/avatarTone.js';
+import { Icon } from './Icon.jsx';
 
 // Small shared pieces for the teacher pages.
 
@@ -60,5 +62,21 @@ export function BadgeList({ badges }) {
         <li key={b.id}><span aria-hidden="true">{b.icon}</span> {b.label}</li>
       ))}
     </ul>
+  );
+}
+
+// A "?" button that explains something. Shows on hover, on keyboard focus and on tap; Escape hides it.
+export function InfoTip({ label, children }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="t-info" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button type="button" className="t-info-btn" aria-label={label} aria-describedby={open ? id : undefined}
+        aria-expanded={open} onClick={() => setOpen((o) => !o)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
+        onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}>
+        <Icon name="help" size={18} />
+      </button>
+      {open && <span id={id} role="tooltip" className="t-info-pop">{children}</span>}
+    </span>
   );
 }

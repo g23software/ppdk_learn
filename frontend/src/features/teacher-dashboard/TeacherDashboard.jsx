@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { session, usingMock } from './api.js';
 import { buildOverview, INACTIVE_DAYS, LOW_SCORE, RANGES } from './stats.js';
 import { useClassData } from './useClassData.js';
-import { Avatar, CategoryTag } from './ui.jsx';
+import { Avatar, CategoryTag, InfoTip } from './ui.jsx';
 import { Icon } from './Icon.jsx';
 import { timeAgo } from './format.js';
 
@@ -106,13 +106,14 @@ export default function TeacherDashboard() {
         <div className="t-stack">
         <section className="t-panel">
           <div className="t-panel-head">
-            <h2>Children needing attention <span className="t-count">{needAttention.length}</span></h2>
+            <h2 className="t-head-with-tip">
+              Children needing attention <span className="t-count">{needAttention.length}</span>
+              <InfoTip label="How we flag children">
+                <strong>How we flag:</strong> never played, no activity in {INACTIVE_DAYS}+ days, or average score below {LOW_SCORE}%.
+              </InfoTip>
+            </h2>
             <Link className="t-link-sm" to="/teacher/children">All children</Link>
           </div>
-          <p className="t-flag">
-            <Icon name="check" size={16} />
-            <span><strong>How we flag:</strong> never played, no activity in {INACTIVE_DAYS}+ days, or average score below {LOW_SCORE}%.</span>
-          </p>
           {needAttention.length === 0 ? (
             <p className="t-empty">Everyone is on track.</p>
           ) : (

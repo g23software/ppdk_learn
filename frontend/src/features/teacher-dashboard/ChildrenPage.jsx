@@ -72,7 +72,7 @@ export default function ChildrenPage() {
               <div className="t-person">
                 <Avatar child={c} size={44} />
                 <div className="t-list-main">
-                  <h2>{c.name}</h2>
+                  <h2><Link className="t-card-link" to={`/teacher/children/${c.id}`}>{c.name}</Link></h2>
                   <span className="t-muted t-small">Active {timeAgo(c.lastActive)}</span>
                 </div>
                 {c.reason
@@ -89,7 +89,6 @@ export default function ChildrenPage() {
               <SensoryBadges settings={c.settings} />
 
               <div className="t-actions t-actions-start">
-                <Link className="t-btn t-btn-sm" to={`/teacher/children/${c.id}`}>Attempts</Link>
                 <Link className="t-btn t-btn-sm" to={`/teacher/children/${c.id}/settings`} state={{ child: c }}>
                   <Icon name="settings" size={14} /> Settings
                 </Link>

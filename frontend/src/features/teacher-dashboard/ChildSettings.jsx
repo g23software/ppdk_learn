@@ -4,6 +4,7 @@ import { SETTING_OPTIONS, validateSettings } from '../../../../shared/contract.j
 import { getChildren, getChildSettings, saveChildSettings } from './api.js';
 import { useApiErrorHandler } from './useApiErrorHandler.js';
 import { Icon } from './Icon.jsx';
+import { InfoTip } from './ui.jsx';
 
 // What each setting does on the child's tablet (applied by src/accessibility),
 // so the teacher can choose without guessing. Sizes match accessibility/defaults.js.
@@ -100,43 +101,99 @@ export default function ChildSettings() {
       {error && <p className="t-error" role="alert">{error}</p>}
 
       {settings && (
-        <form className="t-panel t-settings" onSubmit={handleSubmit}>
-          {GROUPS.map((g) => (
-            <fieldset key={g.key} aria-describedby={`about-${g.key}`}>
-              <legend>{g.title}</legend>
-              <p id={`about-${g.key}`} className="t-setting-about">{g.about}</p>
-              <div className="t-setting-options">
-                {SETTING_OPTIONS[g.key].map((value) => {
-                  const opt = g.options[String(value)] ?? { label: String(value), hint: '' };
-                  const hintId = `hint-${g.key}-${value}`;
-                  return (
-                    <label key={String(value)} className="t-radio t-setting-option">
-                      <input
-                        type="radio"
-                        name={g.key}
-                        value={String(value)}
-                        checked={settings[g.key] === value}
-                        onChange={() => update(g.key, value)}
-                        aria-describedby={hintId}
-                      />
-                      <span>
+        <div className="t-settings-layout">
+          <form className="t-panel t-settings" onSubmit={handleSubmit}>
+            {GROUPS.map((g) => (
+              <fieldset key={g.key}>
+                <legend className="t-head-with-tip">
+                  {g.title}
+                  <InfoTip label={`About ${g.title}`}>
+                    <strong>{g.about}</strong>
+                    {Object.values(g.options).map((o) => <span key={o.label} className="t-tip-line"><b>{o.label}:</b> {o.hint}</span>)}
+                    {g.note && <span className="t-tip-line">{g.note}</span>}
+                  </InfoTip>
+                </legend>
+                <div className="t-setting-options">
+                  {SETTING_OPTIONS[g.key].map((value) => {
+                    const opt = g.options[String(value)] ?? { label: String(value), hint: '' };
+                    const hintId = `hint-${g.key}-${value}`;
+                    return (
+                      <label key={String(value)} className="t-setting-option" title={opt.hint}>
+                        <input
+                          className="sr-only"
+                          type="radio"
+                          name={g.key}
+                          value={String(value)}
+                          checked={settings[g.key] === value}
+                          onChange={() => update(g.key, value)}
+                          aria-describedby={hintId}
+                        />
+                        <OptionVisual group={g.key} value={value} />
                         <strong>{opt.label}</strong>
-                        <span id={hintId} className="t-setting-hint">{opt.hint}</span>
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-              {g.note && <p className="t-muted t-small">{g.note}</p>}
-            </fieldset>
-          ))}
+                        <span id={hintId} className="sr-only">{opt.hint}</span>
+                        <span className="t-setting-tick" aria-hidden="true"><Icon name="check" size={14} /></span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            ))}
 
-          <button type="submit" className="t-btn t-btn-primary" disabled={saving}>
-            {saving ? 'Saving…' : 'Save settings'}
-          </button>
-          {status && <p className="t-ok" role="status">{status}</p>}
-        </form>
+            <div className="t-settings-actions">
+              <button type="submit" className="t-btn t-btn-primary" disabled={saving}>
+                {saving ? 'Saving…' : 'Save settings'}
+              </button>
+              {status && <p className="t-ok" role="status">{status}</p>}
+            </div>
+          </form>
+
+          <aside className="t-panel t-preview" aria-label={`Preview of ${child.name}'s screen`}>
+            <h2>What {child.name} will see</h2>
+            <ChildPreview settings={settings} />
+            <p className="t-muted t-small">Applied on the tablet at the next login.</p>
+          </aside>
+        </div>
       )}
     </>
+  );
+}
+
+// A small picture of what each option changes, instead of a paragraph of text.
+function OptionVisual({ group, value }) {
+  if (group === 'sound') {
+    return <span className="t-ov t-ov-sound"><Icon name={value ? 'sound' : 'mute'} size={30} /></span>;
+  }
+  if (group === 'animation') {
+    return <span className="t-ov t-ov-motion"><span className={`t-ov-ball t-move-${value}`} /></span>;
+  }
+  if (group === 'buttonSize') {
+    return <span className="t-ov t-ov-size"><span className={`t-ov-btn t-ov-btn-${value}`}>3</span></span>;
+  }
+  return (
+    <span className={`t-ov t-ov-theme t-theme-${value}`}>
+      <span className="t-ov-screen"><span /><span /><span /></span>
+    </span>
+  );
+}
+
+// A mock activity screen drawn with the chosen settings.
+function ChildPreview({ settings }) {
+  return (
+    <div className={`t-mock t-theme-${settings.theme} t-mock-${settings.buttonSize}`}>
+      <div className="t-mock-top">
+        <span>How many apples?</span>
+        <Icon name={settings.sound ? 'sound' : 'mute'} size={20} />
+      </div>
+      <div className="t-mock-apples" aria-hidden="true">🍎🍎🍎</div>
+      <div className="t-mock-answers">
+        <span className="t-mock-btn">2</span>
+        <span className="t-mock-btn t-mock-btn-right">3</span>
+        <span className="t-mock-btn">4</span>
+      </div>
+      <div className="t-mock-reward">
+        <span className={`t-mock-star t-move-${settings.animation}`} aria-hidden="true">★</span>
+        <span>Well done!</span>
+      </div>
+    </div>
   );
 }

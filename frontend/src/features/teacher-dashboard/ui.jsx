@@ -1,16 +1,14 @@
+import ChildPicture from '../auth/Avatar.jsx';
+import { avatarTone } from '../auth/avatarTone.js';
+
 // Small shared pieces for the teacher pages.
 
-const TINTS = ['#dcebe5', '#e3e8f4', '#f3e6d8', '#ece3f1'];
-
+// The child's own picture and colours, as on the child login screen.
 export function Avatar({ child, size = 36 }) {
-  const initials = child.name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+  const tone = avatarTone(child.avatar);
   return (
-    <span
-      className="t-avatar"
-      aria-hidden="true"
-      style={{ width: size, height: size, background: TINTS[child.id % TINTS.length] }}
-    >
-      {initials}
+    <span className={`t-avatar t-avatar-${tone}`} aria-hidden="true" style={{ width: size, height: size }}>
+      <ChildPicture avatar={child.avatar} />
     </span>
   );
 }

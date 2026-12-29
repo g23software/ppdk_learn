@@ -58,7 +58,7 @@ export function buildOverview(children, activities, rangeDays, now = Date.now())
       reason: attentionReason(c, ranged, now),
     };
   });
-  const allAttempts = rows.flatMap((c) => c.ranged.map((a) => ({ ...a, childId: c.id, childName: c.name })));
+  const allAttempts = rows.flatMap((c) => c.ranged.map((a) => ({ ...a, childId: c.id, childName: c.name, childAvatar: c.avatar })));
 
   // Attempts per day for the last 7 days, oldest first, ending today.
   const today = new Date(now);

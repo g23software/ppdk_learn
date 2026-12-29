@@ -16,7 +16,7 @@ function greeting(date) {
 
 function StatCard({ icon, tone, label, value, unit, note, children }) {
   return (
-    <section className="t-stat">
+    <section className={`t-stat t-stat-${tone}`}>
       <h2 className="t-stat-label"><span className={`t-stat-icon t-tone-${tone}`}><Icon name={icon} size={16} /></span>{label}</h2>
       <p className="t-stat-value">{value}{unit && <span className="t-stat-unit">{unit}</span>}</p>
       {children}
@@ -182,7 +182,7 @@ export default function TeacherDashboard() {
             <tbody>
               {rows.map((c) => (
                 <tr key={c.id}>
-                  <td><span className="t-person"><Avatar child={c} size={28} />{c.name}</span></td>
+                  <td><span className="t-person"><Avatar child={c} size={34} />{c.name}</span></td>
                   <td className="t-num">{c.rangeStars}</td>
                   <td className="t-num">{c.ranged.length}</td>
                   <td className="t-num">{c.avgScore !== null ? `${c.avgScore}%` : '–'}</td>
@@ -213,7 +213,7 @@ export default function TeacherDashboard() {
               <ul className="t-feed">
                 {recent.map((a) => (
                   <li key={a.id}>
-                    <Avatar child={{ id: a.childId, name: a.childName }} size={28} />
+                    <Avatar child={{ id: a.childId, name: a.childName, avatar: a.childAvatar }} size={32} />
                     <div className="t-list-main">
                       <strong>{a.childName}</strong>
                       <span className="t-muted t-small">{a.activityTitle} · {a.score}%</span>

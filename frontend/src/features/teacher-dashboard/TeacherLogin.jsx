@@ -26,7 +26,9 @@ export default function TeacherLogin() {
   return (
     <main className="teacher teacher-login">
       <form className="t-card" onSubmit={handleSubmit}>
+        <p className="t-kicker">PPDK Learn</p>
         <h1>Teacher login</h1>
+        <p className="t-muted">Sign in to see your class.</p>
         <label>
           Username
           <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />

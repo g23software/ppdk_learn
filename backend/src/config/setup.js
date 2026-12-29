@@ -22,6 +22,6 @@ export function setupDatabase() {
   addActivity.run('count-apples', 'numeracy', 'Count the apples');
   addActivity.run('letter-match', 'literacy', 'Match the letter');
   addActivity.run('colour-match', 'cognitive', 'Match the colours');
-
+  addActivity.run('match-emotion', 'cognitive', 'Match the Emotion');
   return db;
 }

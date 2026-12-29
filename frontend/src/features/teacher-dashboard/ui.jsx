@@ -50,3 +50,15 @@ export function SensoryBadges({ settings }) {
     </ul>
   );
 }
+
+// Badges a child has earned, with the same icons as the child rewards screen.
+export function BadgeList({ badges }) {
+  if (badges.length === 0) return <p className="t-muted t-small">No badges yet.</p>;
+  return (
+    <ul className="t-reward-badges" aria-label="Badges">
+      {badges.map((b) => (
+        <li key={b.id}><span aria-hidden="true">{b.icon}</span> {b.label}</li>
+      ))}
+    </ul>
+  );
+}

@@ -514,3 +514,21 @@
   .t-list-row { flex-wrap: wrap; }
 }
 .t-kicker { font-weight: 800; color: var(--t-go); margin: 0 0 -10px !important; }
+
+.t-head-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.t-reward-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.t-reward-badges li {
+  padding: 6px 12px; border-radius: 999px; font-weight: 800;
+  background: var(--t-yellow); color: var(--t-yellow-ink); border: 2px solid var(--t-yellow-edge); border-bottom-width: 4px;
+}
+
+/* Print / Save as PDF from the report page: just the report on white paper. */
+@media print {
+  .teacher { background: #fff !important; }
+  .t-sidebar, .t-no-print, .t-back { display: none !important; }
+  .t-shell { display: block; }
+  .t-main { padding: 0 !important; }
+  .t-page-head { padding-right: 0; }
+  .t-panel, .t-stat { box-shadow: none; break-inside: avoid; }
+  .t-grid, .t-grid-even { grid-template-columns: 1fr 1fr; }
+}

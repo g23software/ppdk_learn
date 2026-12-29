@@ -69,6 +69,9 @@ export default function TeacherLayout() {
             <Icon name="puzzle" /> Activities
           </NavLink>
           <p className="t-nav-label t-nav-label-gap">Reports</p>
+          <NavLink to="/teacher/reports" className="t-nav-item">
+            <Icon name="calendar" /> Progress report
+          </NavLink>
           <button type="button" className="t-nav-item" onClick={handleExport}>
             <Icon name="download" /> Export CSV
           </button>

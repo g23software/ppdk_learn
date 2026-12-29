@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getActivities, getChildren, getChildAttempts, getChildSettings } from './api.js';
-import { activityStats } from './stats.js';
+import { activityStats, badgesFor, skillStats } from './stats.js';
 import { useApiErrorHandler } from './useApiErrorHandler.js';
-import { Avatar, CategoryTag, SensoryBadges, Stars } from './ui.jsx';
+import { Avatar, BadgeList, CategoryTag, SensoryBadges, Stars } from './ui.jsx';
 import { Icon } from './Icon.jsx';
 import { formatDate, timeAgo } from './format.js';
 
@@ -50,40 +50,73 @@ export default function ChildDetail() {
       </header>
 
       <div className="t-stats t-stats-3">
-        <section className="t-stat"><h2 className="t-stat-label">Stars</h2><p className="t-stat-value">{child.totalStars}</p></section>
-        <section className="t-stat"><h2 className="t-stat-label">Attempts</h2><p className="t-stat-value">{child.attemptCount}</p></section>
-        <section className="t-stat">
+        <section className="t-stat t-stat-amber"><h2 className="t-stat-label">Stars</h2><p className="t-stat-value">{child.totalStars}</p></section>
+        <section className="t-stat t-stat-violet"><h2 className="t-stat-label">Attempts</h2><p className="t-stat-value">{child.attemptCount}</p></section>
+        <section className="t-stat t-stat-green">
           <h2 className="t-stat-label">Average score</h2>
           <p className="t-stat-value">{avg ?? '–'}{avg !== null && <span className="t-stat-unit">%</span>}</p>
         </section>
       </div>
 
       <div className="t-grid t-grid-even">
-        <section className="t-panel">
-          <div className="t-panel-head">
-            <h2>Sensory profile</h2>
-            <Link className="t-link-sm" to={`/teacher/children/${child.id}/settings`} state={{ child }}>Change</Link>
-          </div>
-          <SensoryBadges settings={getChildSettings(child)} />
-          <p className="t-muted t-small">Applied on the child's tablet at the next login.</p>
-        </section>
+        <div className="t-stack">
+          <section className="t-panel">
+            <div className="t-panel-head">
+              <h2>Sensory profile</h2>
+              <Link className="t-link-sm" to={`/teacher/children/${child.id}/settings`} state={{ child }}>Change</Link>
+            </div>
+            <SensoryBadges settings={getChildSettings(child)} />
+            <p className="t-muted t-small">Applied on the child's tablet at the next login.</p>
+          </section>
 
-        <section className="t-panel">
-          <div className="t-panel-head"><h2>By activity</h2></div>
-          <table className="t-table t-table-compact">
-            <thead><tr><th>Activity</th><th className="t-num">Tries</th><th className="t-num">Avg score</th><th className="t-num">Stars</th></tr></thead>
-            <tbody>
-              {activityStats(activities, attempts).map((a) => (
-                <tr key={a.id}>
-                  <td><span className="t-person">{a.title} <CategoryTag category={a.category} /></span></td>
-                  <td className="t-num">{a.count}</td>
-                  <td className="t-num">{a.avgScore !== null ? `${a.avgScore}%` : '–'}</td>
-                  <td className="t-num">{a.stars}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+          <section className="t-panel">
+            <div className="t-panel-head">
+              <h2>Rewards</h2>
+              <span className="t-stars" aria-label={`${child.totalStars} stars`}>★ {child.totalStars}</span>
+            </div>
+            <BadgeList badges={badgesFor(child)} />
+          </section>
+
+          <section className="t-panel">
+            <div className="t-panel-head"><h2>By activity</h2></div>
+            <table className="t-table t-table-compact">
+              <thead><tr><th>Activity</th><th className="t-num">Tries</th><th className="t-num">Avg score</th><th className="t-num">Stars</th></tr></thead>
+              <tbody>
+                {activityStats(activities, attempts).map((a) => (
+                  <tr key={a.id}>
+                    <td><span className="t-person">{a.title} <CategoryTag category={a.category} /></span></td>
+                    <td className="t-num">{a.count}</td>
+                    <td className="t-num">{a.avgScore !== null ? `${a.avgScore}%` : '–'}</td>
+                    <td className="t-num">{a.stars}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div className="t-stack">
+          <section className="t-panel">
+            <div className="t-panel-head"><h2>By skill</h2><span className="t-muted t-small">Lowest first</span></div>
+            {attempts.length === 0 ? <p className="t-empty">No attempts yet.</p> : (
+              <ul className="t-activity-list">
+                {skillStats(activities, attempts).map((s) => (
+                  <li key={s.category}>
+                    <div className="t-activity-row">
+                      <CategoryTag category={s.category} />
+                      <span className="t-num">{s.avgScore}%</span>
+                    </div>
+                    <div className={`t-meter t-cat-${s.category}`} role="meter" aria-valuemin={0} aria-valuemax={100}
+                      aria-valuenow={s.avgScore} aria-label={`${s.category} average score`}>
+                      <span style={{ width: `${s.avgScore}%` }} />
+                    </div>
+                    <span className="t-muted t-small">{s.count} {s.count === 1 ? 'try' : 'tries'} · {s.stars} stars</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
 
       <section className="t-panel">

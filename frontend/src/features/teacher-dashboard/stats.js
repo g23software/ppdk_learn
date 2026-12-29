@@ -87,3 +87,28 @@ export function buildOverview(children, activities, rangeDays, now = Date.now())
     recent: [...allAttempts].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 5),
   };
 }
+
+// Same rules as backend/src/services/reward.service.js and shared/API.md (#7),
+// worked out from the all-time totals in GET /api/children.
+export const BADGES = [
+  { id: 'first-activity', icon: '🎈', label: 'First activity', earned: (c) => c.attemptCount >= 1 },
+  { id: 'ten-stars', icon: '🌟', label: '10 stars', earned: (c) => c.totalStars >= 10 },
+  { id: 'fifty-stars', icon: '🏆', label: '50 stars', earned: (c) => c.totalStars >= 50 },
+];
+export const badgesFor = (child) => BADGES.filter((b) => b.earned(child));
+
+// Progress per skill (activity category), from attempts and the activity list.
+export function skillStats(activities, attempts) {
+  const categoryOf = new Map(activities.map((a) => [a.id, a.category]));
+  const rows = new Map();
+  for (const a of attempts) {
+    const category = categoryOf.get(a.activityId) ?? 'other';
+    const row = rows.get(category) ?? { category, scores: [], stars: 0 };
+    row.scores.push(a.score);
+    row.stars += a.stars;
+    rows.set(category, row);
+  }
+  return [...rows.values()]
+    .map(({ scores, ...rest }) => ({ ...rest, count: scores.length, avgScore: average(scores) }))
+    .sort((a, b) => a.avgScore - b.avgScore);
+}

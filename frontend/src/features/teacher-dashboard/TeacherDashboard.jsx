@@ -103,6 +103,7 @@ export default function TeacherDashboard() {
       </div>
 
       <div className="t-grid">
+        <div className="t-stack">
         <section className="t-panel">
           <div className="t-panel-head">
             <h2>Children needing attention <span className="t-count">{needAttention.length}</span></h2>
@@ -135,34 +136,6 @@ export default function TeacherDashboard() {
           )}
         </section>
 
-        <section className="t-panel">
-          <div className="t-panel-head">
-            <h2>Score by activity</h2>
-            <Link className="t-link-sm" to="/teacher/activities">Activities</Link>
-          </div>
-          {scoreRows.length === 0 ? (
-            <p className="t-empty">No attempts in this period.</p>
-          ) : (
-            <ul className="t-activity-list">
-              {scoreRows.map((a) => (
-                <li key={a.id}>
-                  <div className="t-activity-row">
-                    <span>{a.title}</span>
-                    <span className="t-num">{a.avgScore}%</span>
-                  </div>
-                  <Meter value={a.avgScore} label={`${a.title} average score`} category={a.category} />
-                  <span className="t-activity-meta">
-                    <CategoryTag category={a.category} />
-                    <span className="t-muted t-small">{a.count} {a.count === 1 ? 'try' : 'tries'}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-
-      <div className="t-grid">
         <section className="t-panel">
           <div className="t-panel-head">
             <h2>All children</h2>
@@ -199,12 +172,6 @@ export default function TeacherDashboard() {
           </table>
         </section>
 
-        <div className="t-stack">
-          <section className="t-panel">
-            <div className="t-panel-head"><h2>Attempts, last 7 days</h2></div>
-            <AttemptsChart days={days} />
-          </section>
-
           <section className="t-panel">
             <div className="t-panel-head"><h2>Recent attempts</h2></div>
             {recent.length === 0 ? (
@@ -223,6 +190,38 @@ export default function TeacherDashboard() {
                 ))}
               </ul>
             )}
+          </section>
+        </div>
+
+        <div className="t-stack">
+        <section className="t-panel">
+          <div className="t-panel-head">
+            <h2>Score by activity</h2>
+            <Link className="t-link-sm" to="/teacher/activities">Activities</Link>
+          </div>
+          {scoreRows.length === 0 ? (
+            <p className="t-empty">No attempts in this period.</p>
+          ) : (
+            <ul className="t-activity-list">
+              {scoreRows.map((a) => (
+                <li key={a.id}>
+                  <div className="t-activity-row">
+                    <span>{a.title}</span>
+                    <span className="t-num">{a.avgScore}%</span>
+                  </div>
+                  <Meter value={a.avgScore} label={`${a.title} average score`} category={a.category} />
+                  <span className="t-activity-meta">
+                    <CategoryTag category={a.category} />
+                    <span className="t-muted t-small">{a.count} {a.count === 1 ? 'try' : 'tries'}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+          <section className="t-panel">
+            <div className="t-panel-head"><h2>Attempts, last 7 days</h2></div>
+            <AttemptsChart days={days} />
           </section>
         </div>
       </div>

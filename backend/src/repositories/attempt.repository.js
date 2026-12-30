@@ -42,18 +42,20 @@ const listByChildStmt = db.prepare(`
   ORDER BY a.created_at DESC`);
 
 // Every attempt with child name and activity title, for the CSV export (#11).
+// @teacherId NULL = every child (admin); otherwise only that teacher's class.
 const listAllForReportStmt = db.prepare(`
   SELECT u.name AS child, act.title AS activity, a.score, a.stars,
          a.duration_ms AS durationMs, a.created_at AS createdAt
   FROM attempts a
   JOIN users u ON u.id = a.child_id
   JOIN activities act ON act.id = a.activity_id
+  WHERE (@teacherId IS NULL OR u.teacher_id = @teacherId)
   ORDER BY u.name, a.created_at DESC`);
 
 const countByChildStmt = db.prepare(
   `SELECT COUNT(*) AS count FROM attempts WHERE child_id = ?`);
 
 export const listByChild = (childId) => listByChildStmt.all(childId);
-export const listAllForReport = () => listAllForReportStmt.all();
+export const listAllForReport = (teacherId = null) => listAllForReportStmt.all({ teacherId });
 export const totalStars = (childId) => totalStarsStmt.get(childId).total;
 export const countByChild = (childId) => countByChildStmt.get(childId).count;

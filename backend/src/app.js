@@ -7,6 +7,8 @@ import activityRoutes from './api/routes/activities.routes.js';
 import childrenRoutes from './api/routes/children.routes.js';
 import meRoutes from './api/routes/me.routes.js';
 import reportRoutes from './api/routes/reports.routes.js';
+import adminRoutes from './api/routes/admin.routes.js';
+import * as audit from './services/audit.service.js';
 
 const app = express();
 app.use(cors());
@@ -19,6 +21,7 @@ app.use('/api/attempts', attemptRoutes);                              // #6
 app.use('/api/me', meRoutes);                                         // #7
 app.use('/api/children', childrenRoutes);                             // #8-10
 app.use('/api/reports', reportRoutes);                                // #11
+app.use('/api/admin', adminRoutes);                                   // #12-17
 
 // Unknown /api route
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
@@ -28,6 +31,13 @@ app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Body is not valid JSON' });
   const status = err.status || 500;
   if (status === 500) console.error(err);
+  // Every refused request is written to the audit log (AD5).
+  if (status === 401 || status === 403) {
+    const isLogin = req.path.startsWith('/api/auth/');
+    const who = req.body?.username ?? (req.body?.childId !== undefined ? `childId ${req.body.childId}` : '');
+    audit.record(isLogin ? 'login.failed' : 'access.denied', req.user ?? null,
+      `${req.method} ${req.originalUrl}${isLogin && who ? ` (${who})` : ''}: ${err.message}`);
+  }
   const body = { error: status === 500 ? 'Server error' : err.message };
   if (err.details) body.details = err.details;
   res.status(status).json(body);

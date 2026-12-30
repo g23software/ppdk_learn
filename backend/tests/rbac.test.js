@@ -134,7 +134,7 @@ describe('Teacher endpoints return the contract shapes', () => {
   });
 
   it('GET /api/activities works for both roles', async () => {
-    expect((await request(app).get('/api/activities').set(as(child))).body).toHaveLength(3);
+    expect((await request(app).get('/api/activities').set(as(child))).body).toHaveLength(4);
     expect((await request(app).get('/api/activities').set(as(teacher))).status).toBe(200);
   });
 });

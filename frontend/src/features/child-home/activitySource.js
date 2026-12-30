@@ -23,6 +23,8 @@
 //   /child/play/:activityId
 // The player should load the module with getActivity(activityId).
 
+import { childAuthHeaders } from '../auth/authApi.js';
+
 const MAX_TILES = 4;
 
 const registryLoaders = import.meta.glob('../../activities/core/registry.js');
@@ -73,6 +75,22 @@ function takeActivities(list) {
   return list.map(normalizeActivity).filter(Boolean).slice(0, MAX_TILES);
 }
 
+// The admin can switch activities off and rename them (GET /api/activities only
+// returns the switched-on ones to a child). Offline, or if the call fails, the
+// tablet keeps showing every registry activity: lessons never stop for the network.
+async function applyServerList(list) {
+  try {
+    const res = await fetch('/api/activities', { headers: childAuthHeaders() });
+    if (!res.ok) return list;
+    const server = new Map((await res.json()).map((a) => [a.id, a]));
+    return list
+      .filter((a) => server.has(a.id))
+      .map((a) => ({ ...a, title: server.get(a.id).title ?? a.title }));
+  } catch {
+    return list;
+  }
+}
+
 export async function loadHomeActivities() {
   const load = registryLoaders['../../activities/core/registry.js'];
   if (!load) {
@@ -86,5 +104,5 @@ export async function loadHomeActivities() {
   if (!Array.isArray(listed)) {
     throw new Error('listActivities() must return an array');
   }
-  return { activities: takeActivities(listed), source: 'registry' };
+  return { activities: takeActivities(await applyServerList(listed)), source: 'registry' };
 }

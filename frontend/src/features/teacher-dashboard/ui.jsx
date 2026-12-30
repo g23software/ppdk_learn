@@ -23,13 +23,14 @@ export function Stars({ count }) {
   );
 }
 
-const CATEGORY_LABELS = { numeracy: 'Numeracy', literacy: 'Literacy', cognitive: 'Cognitive', 'living-skills': 'Living skills' };
+const CATEGORY_LABELS = { numeracy: 'Numeracy', literacy: 'Literacy', cognitive: 'Cognitive', 'living-skills': 'Living skills', communication: 'Communication', social: 'Social' };
 
 // Colour follows the activity category, never its rank.
 export function CategoryTag({ category }) {
-  const known = category in CATEGORY_LABELS;
+  // Only these four have their own colour (validated palette); the rest use the neutral one.
+  const coloured = ['numeracy', 'literacy', 'cognitive', 'living-skills'].includes(category);
   return (
-    <span className={`t-cat t-cat-${known ? category : 'other'}`}>
+    <span className={`t-cat t-cat-${coloured ? category : 'other'}`}>
       <span className="t-cat-dot" aria-hidden="true" />
       {CATEGORY_LABELS[category] ?? 'Other'}
     </span>

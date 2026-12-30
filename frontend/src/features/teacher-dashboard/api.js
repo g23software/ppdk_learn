@@ -23,7 +23,11 @@ export class ApiError extends Error {
 
 export let usingMock = false;
 
-async function request(path, options = {}) {
+// Teachers and admins share the staff login and these pages; admins also get the admin pages.
+export const STAFF_ROLES = ['teacher', 'admin'];
+export const isAdmin = () => session.get()?.user?.role === 'admin';
+
+export async function request(path, options = {}) {
   const token = session.get()?.token;
   const res = await fetch(`/api${path}`, {
     ...options,
@@ -60,7 +64,7 @@ export async function staffLogin(username, password) {
     body: JSON.stringify({ username, password }),
   });
   const data = await res.json();
-  if (data.user?.role !== 'teacher') throw new ApiError(403, 'This login is for teachers only');
+  if (!STAFF_ROLES.includes(data.user?.role)) throw new ApiError(403, 'This login is for teachers and admins only');
   session.save(data);
   return data;
 }

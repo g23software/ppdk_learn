@@ -6,6 +6,7 @@ Each row follows the chain the brief asks for: quality attribute → architectur
 | Quality attribute | Owner | Decision | Implementation | Evidence (file) | Status |
 | --- | --- | --- | --- | --- | --- |
 | Security (RBAC) | Aksu | AD5 | `backend/src/api/middleware/auth.js` | Test run 401 / 403 / 200: `security-tests.png` + `backend/tests/rbac.test.js` (24 tests pass); `security-403-children.png` (GET /api/children refused with 403) | In progress: test-run screenshot still to add |
+| Security (audit, classes, admin) | M6 | AD5 | `backend/src/services/audit.service.js`, `children.service.js` (class check), `backend/src/api/routes/admin.routes.js` | `backend/tests/admin-audit.test.js` (16 tests: teacher sees only their class, admin-only routes, refused requests are logged); `security-audit-log.png` (a child calls GET /api/children → 403, logged as "Access denied") | Done |
 | Usability / Accessibility | Denis | Accessibility & Settings module | `frontend/src/accessibility/`, theme CSS | `accessibility.md` (Lighthouse score + checklist), clip of one activity under two sensory profiles | Pending |
 | Modularity / Extensibility | Danil | AD3 | `frontend/src/activities/core/registry.js` | PR diff for the 4th activity (1 folder + 1 registry line): `modularity-pr-diff.png` | Pending |
 | Reliability / Offline | [Name 4] | AD1 + AD7 | `frontend/src/storage/`, `services/sync-manager` | Screen recording: offline → play → IndexedDB queue → online → queue empty → dashboard updated | Pending |

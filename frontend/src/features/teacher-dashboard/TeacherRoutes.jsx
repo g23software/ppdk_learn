@@ -1,6 +1,9 @@
 // All teacher pages. App.jsx mounts this at /teacher/*.
 import { Route, Routes } from 'react-router-dom';
-import TeacherLayout, { RequireTeacher } from './TeacherLayout.jsx';
+import TeacherLayout, { RequireAdmin, RequireTeacher } from './TeacherLayout.jsx';
+import AdminUsers from '../admin/AdminUsers.jsx';
+import AdminContent from '../admin/AdminContent.jsx';
+import AdminAudit from '../admin/AdminAudit.jsx';
 import TeacherLogin from './TeacherLogin.jsx';
 import TeacherDashboard from './TeacherDashboard.jsx';
 import ChildSettings from './ChildSettings.jsx';
@@ -23,6 +26,11 @@ export default function TeacherRoutes() {
           <Route path="reports" element={<ReportsPage />} />
           <Route path="children/:id" element={<ChildDetail />} />
           <Route path="children/:id/settings" element={<ChildSettings />} />
+          <Route path="admin" element={<RequireAdmin />}>
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="content" element={<AdminContent />} />
+            <Route path="audit" element={<AdminAudit />} />
+          </Route>
         </Route>
       </Route>
     </Routes>

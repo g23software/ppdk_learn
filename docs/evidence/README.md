@@ -23,12 +23,12 @@ Each row follows the chain the brief asks for: quality attribute → architectur
 | CSV export | F6 (simplified) | `downloadAttemptsCsv` in `frontend/src/features/teacher-dashboard/api.js` → `GET /api/reports/attempts.csv` | `attempts-export.csv` |
 | Assign activities and set difficulty per child | F5 | `frontend/src/features/teacher-dashboard/ChildPlan.jsx` → `PUT /api/children/:id/plan`; applied in `frontend/src/activities/core/ActivityPlay.jsx` | `backend/tests/plans-rewards-media.test.js` (F5 block) |
 | Bonus stars from the teacher (manage rewards) | F3, Teacher use case | `frontend/src/features/teacher-dashboard/RewardsPanel.jsx` → `POST /api/children/:id/rewards` | `backend/tests/plans-rewards-media.test.js` (rewards block) |
-| Activity content: title, on/off, picture and audio upload (teachers and admins) | F8 | `frontend/src/features/content/ActivityContent.jsx` → `PATCH /api/activities/:id`, `PUT /api/activities/:id/media/:kind` | `backend/tests/plans-rewards-media.test.js` (F8 block) |
+| Activity content: title, on/off, tile picture upload (teachers and admins) | F8 (images; audio stays the tablet voice) | `frontend/src/features/content/ActivityContent.jsx` → `PATCH /api/activities/:id`, `PUT /api/activities/:id/media/image` | `backend/tests/plans-rewards-media.test.js` (F8 block) |
 
 All teacher screenshots use real data from the backend (no demo-data banner).
 The sample attempts were sent through the real API the same way a tablet does (child login, then `POST /api/attempts/batch`), with the seed children and made-up results.
 
-Checked in the browser on the dev server (admin → teacher → child tablet): an admin uploaded a picture and a clip for "Count the apples"; the teacher set Adam's plan (Count the apples easy, Match the letter hard, Match the colours not assigned) and gave 2 bonus stars. Adam's home then showed 3 tiles with the uploaded picture, Count the apples ran 3 questions with 2 answer buttons and played the clip, Match the letter ran 8 questions, and opening Match the colours by its address went back home. The test data was removed afterwards.
+Checked in the browser on the dev server (admin → teacher → child tablet): an admin uploaded a picture for "Count the apples"; the teacher set Adam's plan (Count the apples easy, Match the letter hard, Match the colours not assigned) and gave 2 bonus stars. Adam's home then showed 3 tiles with the uploaded picture, Count the apples ran 3 questions with 2 answer buttons, Match the letter ran 8 questions, and opening Match the colours by its address went back home. The test data was removed afterwards.
 
 Settings round trip checked: the teacher saved Mei's profile (sound off, reduced animation, extra large buttons, high contrast), and Mei's next `POST /api/auth/child-login` returned exactly those settings.
 

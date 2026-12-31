@@ -92,10 +92,10 @@ Teachers have `role: "teacher"`, `avatar: null` and no settings.
 | 10 | PUT /api/children/:id/settings | Teacher | Leader | M6 settings page, M2 |
 | 11 | GET /api/reports/attempts.csv | Teacher | Leader | M6 export button |
 | 12–15, 17 | /api/admin/… | Admin | Leader | M6 admin pages |
-| 16, 22–23 | PATCH /api/activities/:id, PUT/DELETE /api/activities/:id/media/:kind | Teacher, admin | Leader | M6 activity content page |
+| 16, 22–23 | PATCH /api/activities/:id, PUT/DELETE /api/activities/:id/media/image | Teacher, admin | Leader | M6 activity content page |
 | 18–19 | GET, PUT /api/children/:id/plan | Teacher, admin | Leader | M6 activity plan, M3 play screen (through #5) |
 | 20–21 | GET, POST /api/children/:id/rewards | Teacher, admin | Leader | M6 child page |
-| 24 | GET /api/media/:activityId/:kind | Anyone | Leader | M2 home tiles, M3 play screen |
+| 24 | GET /api/media/:activityId/image | Anyone | Leader | M2 home tiles |
 
 ### 1. GET /api/health
 Response 200:
@@ -145,14 +145,14 @@ Response 200:
 ```json
 [
   { "id": "count-apples", "category": "numeracy", "title": "Count the apples", "difficulty": "easy",
-    "imageUrl": "/api/media/count-apples/image?v=2026-12-31T04:05:17.381Z", "audioUrl": null },
+    "imageUrl": "/api/media/count-apples/image?v=2026-12-31T04:05:17.381Z" },
   { "id": "letter-match", "category": "literacy", "title": "Match the letter", "difficulty": "normal",
-    "imageUrl": null, "audioUrl": null }
+    "imageUrl": null }
 ]
 ```
 A child only gets the activities the admin has switched on **and** the teacher has assigned to them (#19),
 each with its `difficulty`. Teachers and admins get every activity plus `"enabled": true|false`, without `difficulty`.
-`imageUrl` / `audioUrl` are `null` until a teacher or admin uploads a file (#22).
+`imageUrl` is `null` until a teacher or admin uploads a tile picture (#22).
 
 Difficulty (`DIFFICULTY_RULES` in `shared/contract.js`), applied by the play screen to every activity:
 `easy` = 3 questions, 2 answer buttons · `normal` = 5 questions, 3 buttons · `hard` = 8 questions, 3 buttons.
@@ -246,12 +246,12 @@ Content is shared by every class. A child → 403.
 | # | Method and path | What it does |
 | --- | --- | --- |
 | 16 | `PATCH /api/activities/:id` | Change `title` (1–60 characters) or `enabled`. Returns the activity. `category` cannot be changed (400): it comes from the activity's code (`registry.js`) and its seed row |
-| 22 | `PUT /api/activities/:id/media/:kind` | `kind` is `image` or `audio`. The body is the file itself, its type in `Content-Type`. 200 `{ kind, url }`. Replaces the old file |
-| 23 | `DELETE /api/activities/:id/media/:kind` | 204; no such file → 404 |
+| 22 | `PUT /api/activities/:id/media/image` | The tile picture. The body is the file itself, its type in `Content-Type`. 200 `{ kind, url }`. Replaces the old picture |
+| 23 | `DELETE /api/activities/:id/media/image` | 204; no picture → 404 |
 
 Skill areas (`SKILL_AREAS` in `shared/contract.js`), set per activity in `registry.js` and the seed: `numeracy`, `literacy`, `cognitive`, `communication`, `living-skills`, `social`.
-Media (`MEDIA_TYPES`, `MEDIA_MAX_BYTES`): images `image/png`, `image/jpeg`, `image/webp`, `image/gif` up to 1 MB (no SVG: it can carry scripts);
-audio `audio/mpeg`, `audio/wav`, `audio/ogg`, `audio/webm`, `audio/mp4` up to 2 MB. Wrong type → 415, too big → 413.
+Pictures (`MEDIA_TYPES`, `MEDIA_MAX_BYTES`): `image/png`, `image/jpeg`, `image/webp`, `image/gif` up to 1 MB
+(no SVG: it can carry scripts). Wrong type → 415, too big → 413. Audio is not uploaded: the tablet voice reads the questions.
 
 ### 18–19. Activity plan (F5): `/api/children/:id/plan`
 Same class rule as #9: another class's child → 403.
@@ -269,8 +269,8 @@ Activities left out keep their choice. A child with no saved plan gets every act
 `GET` → `{ totalStars, activityStars, bonusStars, badges, bonuses: [{ id, stars, reason, createdAt, givenBy }] }`.
 `POST` with `{ "stars": 2, "reason": "Great focus today" }` (1–5 stars, reason 1–80 characters) → 201 with the same shape.
 
-### 24. GET /api/media/:activityId/:kind
-Public, because `<img>` and `<audio>` cannot send a token; the files are teaching material, not personal data.
+### 24. GET /api/media/:activityId/image
+Public, because `<img>` cannot send a token; the files are teaching material, not personal data.
 Sent with its own `Content-Type` and `X-Content-Type-Options: nosniff`. The service worker caches it for offline use.
 
 ### Audit log

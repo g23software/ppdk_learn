@@ -1,4 +1,4 @@
-// F5 (assign + difficulty), teacher rewards, and F8 (activity pictures and audio).
+// F5 (assign + difficulty), teacher rewards, and F8 (activity tile pictures).
 // Run with: cd backend && npm test
 import { beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
@@ -13,7 +13,7 @@ const staff = async (username, password) =>
 const kid = async (childId) =>
   (await request(app).post('/api/auth/child-login').send({ childId, pin: '1234' })).body.token;
 
-// Smallest valid PNG (1x1) and a few bytes standing in for an MP3.
+// Smallest valid PNG (1x1), and a few bytes standing in for an MP3.
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 const MP3 = Buffer.from('ID3\u0003\u0000\u0000\u0000\u0000\u0000\u0000test');
 
@@ -86,13 +86,11 @@ describe('Teacher rewards: bonus stars', () => {
   });
 });
 
-describe('F8: teachers and admins upload activity pictures and audio', () => {
+describe('F8: teachers and admins upload activity tile pictures', () => {
   it('an uploaded picture and clip are served and linked in the activity list', async () => {
     const img = await request(app).put('/api/activities/count-apples/media/image').set(as(admin))
       .set('Content-Type', 'image/png').send(PNG).expect(200);
     expect(img.body.url).toMatch(/^\/api\/media\/count-apples\/image\?v=/);
-    await request(app).put('/api/activities/count-apples/media/audio').set(as(teacher1))
-      .set('Content-Type', 'audio/mpeg').send(MP3).expect(200);
 
     const file = await request(app).get(img.body.url).expect(200);
     expect(file.headers['content-type']).toBe('image/png');
@@ -101,11 +99,14 @@ describe('F8: teachers and admins upload activity pictures and audio', () => {
 
     const apples = (await childActivities(mei)).find((a) => a.id === 'count-apples');
     expect(apples.imageUrl).toBe(img.body.url);
-    expect(apples.audioUrl).toMatch(/\/audio\?v=/);
-    expect((await audit('media.updated'))[0].detail).toContain('audio uploaded');
+    expect(apples).not.toHaveProperty('audioUrl');
+    expect((await audit('media.updated'))[0].detail).toContain('image uploaded');
   });
 
-  it('refuses SVG, a file that is too big, a child, and an unknown activity', async () => {
+  it('refuses SVG, audio, a file that is too big, a child, and an unknown activity', async () => {
+    const audio = await request(app).put('/api/activities/count-apples/media/audio').set(as(teacher1))
+      .set('Content-Type', 'audio/mpeg').send(MP3);
+    expect(audio.status).toBe(404);
     const svg = await request(app).put('/api/activities/count-apples/media/image').set(as(admin))
       .set('Content-Type', 'image/svg+xml').send(Buffer.from('<svg/>'));
     expect(svg.status).toBe(415);

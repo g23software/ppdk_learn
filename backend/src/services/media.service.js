@@ -1,5 +1,5 @@
-// F8: pictures and audio clips for activities. Teachers and admins upload and remove them;
-// reading is public, because <img> and <audio> on the tablet cannot send a token
+// F8: tile pictures for activities. Teachers and admins upload and remove them;
+// reading is public, because <img> on the tablet cannot send a token
 // and the files are teaching material, not personal data.
 import { MEDIA_MAX_BYTES, MEDIA_TYPES } from '../../../shared/contract.js';
 import { HttpError } from '../api/http-error.js';

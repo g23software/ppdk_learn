@@ -1,4 +1,4 @@
-// Data-access layer for activity_media: one picture and one audio clip per activity.
+// Data-access layer for activity_media: one tile picture per activity.
 import db from '../config/db.js';
 
 const getStmt = db.prepare(`SELECT mime, data, updated_at AS updatedAt FROM activity_media WHERE activity_id = ? AND kind = ?`);
@@ -13,7 +13,7 @@ export const get = (activityId, kind) => getStmt.get(activityId, kind);
 export const save = (media) => upsertStmt.run(media);
 export const remove = (activityId, kind) => deleteStmt.run(activityId, kind).changes === 1;
 
-// Map of activityId → { image?: updatedAt, audio?: updatedAt }, without the file bytes.
+// Map of activityId → { image?: updatedAt }, without the file bytes.
 export function versions() {
   const map = new Map();
   for (const r of listStmt.all()) map.set(r.activityId, { ...map.get(r.activityId), [r.kind]: r.updatedAt });

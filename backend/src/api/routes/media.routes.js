@@ -2,7 +2,7 @@ import { Router } from 'express';
 import * as media from '../../services/media.service.js';
 
 const router = Router();
-// #24 public: activity pictures and audio for <img> and <audio> on the tablet.
+// #24 public: activity tile pictures for <img> on the tablet.
 router.get('/:id/:kind', (req, res) => {
   const file = media.get(req.params.id, req.params.kind);
   res.set({

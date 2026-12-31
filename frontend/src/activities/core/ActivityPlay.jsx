@@ -24,7 +24,7 @@ function speak(text) {
   window.speechSynthesis.speak(voice);
 }
 
-// plan: this child's { difficulty, audioUrl } from the server, or {} when offline with no cache.
+// plan: this child's { difficulty } from the server, or {} when offline with no cache.
 function Game({ activity, settings, plan, onReplay }) {
   const rules = DIFFICULTY_RULES[plan.difficulty] ?? DIFFICULTY_RULES[DEFAULT_DIFFICULTY];
   const rounds = Math.min(rules.rounds, activity.questionCount);
@@ -62,14 +62,6 @@ function Game({ activity, settings, plan, onReplay }) {
   }, []);
 
   const say = (text) => { if (settings.sound) speak(text); };
-
-  // F8: the instruction clip the admin uploaded plays once when the activity opens.
-  useEffect(() => {
-    if (!plan.audioUrl || !settings.sound) return undefined;
-    const clip = new Audio(plan.audioUrl);
-    clip.play().catch(() => {});
-    return () => clip.pause();
-  }, [plan.audioUrl, settings.sound]);
   const hear = () => say(stage.current.querySelector('h1').dataset.say);
 
   function advance() {
@@ -146,6 +138,6 @@ export default function ActivityPlay() {
   const fromServer = serverList?.find((a) => a.id === activityId);
   // The teacher took this activity away, or the admin switched it off.
   if (serverList && !fromServer) return <Navigate to={HOME} replace />;
-  const plan = { difficulty: fromServer?.difficulty, audioUrl: fromServer?.audioUrl };
+  const plan = { difficulty: fromServer?.difficulty };
   return <Game key={`${activityId}-${plays}`} activity={activity} settings={settings} plan={plan} onReplay={() => setPlays(plays + 1)} />;
 }

@@ -5,8 +5,7 @@ import { useApiErrorHandler } from '../teacher-dashboard/useApiErrorHandler.js';
 import { getAllActivities, removeMedia, updateActivity, uploadMedia } from './contentApi.js';
 import '../admin/admin.css';
 
-// F8: name each activity, switch it on or off for children, and upload its tile
-// picture and instruction audio. The skill area is shown, not edited: it comes from
+// F8: name each activity, switch it on or off for children, and upload its tile picture. The skill area is shown, not edited: it comes from
 // what the activity's code teaches. Teachers (/teacher/content) and
 // admins (/admin/content) share this page. The questions themselves stay in each
 // activity's own folder (frontend/src/activities/).
@@ -38,8 +37,8 @@ export default function ActivityContent() {
 
   async function saveMedia(a, kind, file) {
     setMessage({ ok: '', error: '' });
-    const key = kind === 'image' ? 'imageUrl' : 'audioUrl';
-    const what = kind === 'image' ? 'Picture' : 'Audio';
+    const key = 'imageUrl';
+    const what = 'Picture';
     try {
       let url = null;
       if (file) {
@@ -107,10 +106,6 @@ function ActivityCard({ activity: a, options, onSave, onMedia }) {
           empty="No picture: the drawn icon is shown." onMedia={onMedia}>
           {a.imageUrl && <img className="a-media-img" src={a.imageUrl} alt={`Tile picture for ${a.title}`} />}
         </MediaSlot>
-        <MediaSlot activity={a} kind="audio" label="Instruction audio" accept={options.mediaTypes.audio}
-          empty="No audio: the tablet voice reads the questions." onMedia={onMedia}>
-          {a.audioUrl && <audio className="a-media-audio" controls preload="none" src={a.audioUrl} />}
-        </MediaSlot>
       </div>
     </article>
   );
@@ -118,7 +113,7 @@ function ActivityCard({ activity: a, options, onSave, onMedia }) {
 
 // One uploadable file: preview, upload (replaces) and remove.
 function MediaSlot({ activity, kind, label, accept, empty, onMedia, children }) {
-  const has = Boolean(kind === 'image' ? activity.imageUrl : activity.audioUrl);
+  const has = Boolean(activity.imageUrl);
   const inputId = `media-${activity.id}-${kind}`;
   return (
     <section className="a-media-slot" aria-label={`${label} for ${activity.title}`}>

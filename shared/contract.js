@@ -61,9 +61,8 @@ export const DIFFICULTY_RULES = Object.freeze({
 });
 export const DEFAULT_DIFFICULTY = 'normal';
 
-// F8: the files an admin may upload for an activity (no SVG: it can carry scripts).
+// F8: the tile picture a teacher or admin may upload for an activity (no SVG: it can carry scripts).
 export const MEDIA_TYPES = Object.freeze({
   image: Object.freeze(['image/png', 'image/jpeg', 'image/webp', 'image/gif']),
-  audio: Object.freeze(['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/webm', 'audio/mp4']),
 });
-export const MEDIA_MAX_BYTES = Object.freeze({ image: 1024 * 1024, audio: 2 * 1024 * 1024 });
+export const MEDIA_MAX_BYTES = Object.freeze({ image: 1024 * 1024 });

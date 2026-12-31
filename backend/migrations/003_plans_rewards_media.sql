@@ -19,10 +19,10 @@ CREATE TABLE IF NOT EXISTS bonus_stars (
 );
 CREATE INDEX IF NOT EXISTS bonus_stars_child ON bonus_stars (child_id);
 
--- F8: one picture and one audio clip per activity, uploaded by the admin.
+-- F8: one tile picture per activity, uploaded by a teacher or admin.
 CREATE TABLE IF NOT EXISTS activity_media (
   activity_id TEXT NOT NULL REFERENCES activities(id),
-  kind TEXT NOT NULL CHECK (kind IN ('image', 'audio')),
+  kind TEXT NOT NULL CHECK (kind IN ('image')),
   mime TEXT NOT NULL,
   data BLOB NOT NULL,
   updated_at TEXT NOT NULL,

@@ -1,5 +1,5 @@
 // F8 activity content: rename an activity or switch it on or off for children.
-// Teachers and admins both do this (pictures and audio: media.service.js).
+// Teachers and admins both do this (tile pictures: media.service.js).
 // The skill area is not editable: it comes from what the activity's code teaches
 // (registry.js on the tablet and the seed row), so both sides always agree.
 import { HttpError } from '../api/http-error.js';

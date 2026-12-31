@@ -1,6 +1,6 @@
 // The activity list as the server knows it (#5).
 // Children only get the activities that are switched on AND assigned to them, each with
-// its difficulty; staff see all, with the switch. Everyone gets the uploaded media links.
+// its difficulty; staff see all, with the switch. Everyone gets the uploaded picture link.
 import { DEFAULT_DIFFICULTY } from '../../../shared/contract.js';
 import * as activities from '../repositories/activity.repository.js';
 import * as media from '../repositories/media.repository.js';
@@ -14,7 +14,7 @@ function withMedia(list) {
   const versions = media.versions();
   return list.map((a) => {
     const v = versions.get(a.id) ?? {};
-    return { ...a, imageUrl: mediaUrl(a.id, 'image', v.image), audioUrl: mediaUrl(a.id, 'audio', v.audio) };
+    return { ...a, imageUrl: mediaUrl(a.id, 'image', v.image) };
   });
 }
 

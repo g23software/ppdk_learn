@@ -21,11 +21,9 @@
 .a-nowrap { white-space: nowrap; }
 .a-detail { font-size: 13px; word-break: break-word; }
 @media (prefers-reduced-motion: reduce) { @media (max-width: 700px) { .a-row { grid-template-columns: 1fr; } }
-.a-media { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 2px dashed var(--t-edge); }
+.a-media { display: grid; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 2px dashed var(--t-edge); }
 .a-media-slot { display: grid; gap: 8px; align-content: start; }
 .a-media-slot h3 { font-size: 15px; margin: 0; }
 .a-media-img { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; border: 3px solid var(--t-edge); background: #fff; }
-.a-media-audio { width: 100%; max-width: 260px; height: 36px; }
 .a-media-slot label.t-btn { cursor: pointer; }
 .a-media-slot:has(input:focus-visible) label.t-btn { outline: 3px solid var(--t-blue-edge); outline-offset: 2px; }
-@media (max-width: 720px) { .a-media { grid-template-columns: 1fr; } }

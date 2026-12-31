@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { giveFeedback } from '../../features/feedback/feedback.js';
+import { SpeakContext } from './speech.js';
 
 // The three big answer buttons used by every game.
 export default function Choices({ options, onAnswer, onOptionSpeak }) {
+  const sayFromScreen = useContext(SpeakContext);
+  const speakOption = onOptionSpeak ?? sayFromScreen;
   const [wrong, setWrong] = useState([]);
   const [solved, setSolved] = useState(false);
 
@@ -24,8 +27,8 @@ export default function Choices({ options, onAnswer, onOptionSpeak }) {
           disabled={wrong.includes(option.key)}
           className={`choice${option.correct && (solved || wrong.length) ? ' glow' : ''}`}
           onClick={(event) => choose(option, event)}
-          onMouseEnter={() => onOptionSpeak?.(option.spokenLabel ?? option.label)}
-          onFocus={() => onOptionSpeak?.(option.spokenLabel ?? option.label)}
+          onMouseEnter={() => speakOption?.(option.spokenLabel ?? option.label)}
+          onFocus={() => speakOption?.(option.spokenLabel ?? option.label)}
           
         >
           {option.content}

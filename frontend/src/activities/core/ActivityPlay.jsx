@@ -7,6 +7,7 @@ import { readChildSettings } from '../../features/child-home/settings.js';
 import { saveAttempt } from '../../services/attempts.js';
 import { getActivity } from './registry.js';
 import { shuffled } from './shuffle.js';
+import { SpeakContext } from './speech.js';
 import StarsResult from '../../features/feedback/StarsResult.jsx';
 import './activities.css';
 
@@ -101,7 +102,9 @@ function Game({ activity, settings, onReplay }) {
         </section>
       ) : (
         <section className="stage" ref={stage}>
-          <Activity key={round} questionIndex={order[round]} onAnswer={answer} say={say} />
+          <SpeakContext.Provider value={say}>
+            <Activity key={round} questionIndex={order[round]} onAnswer={answer} say={say} />
+          </SpeakContext.Provider>
           <p className="feedback" role="status">{message}</p>
         </section>
       )}

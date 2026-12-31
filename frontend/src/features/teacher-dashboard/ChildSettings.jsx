@@ -12,10 +12,10 @@ const GROUPS = [
   {
     key: 'sound',
     title: 'Sound',
-    about: 'Sounds that play when the child taps an answer and gets feedback.',
+    about: 'Spoken words and sound effects in activities: the question is read aloud, each answer is said when the child points at it, and a sound plays after every answer.',
     options: {
-      true: { label: 'On', hint: 'Feedback sounds play after each answer.' },
-      false: { label: 'Off', hint: 'Silent. Feedback is shown on screen only. For children upset by noise.' },
+      true: { label: 'On', hint: 'Questions and answers are read aloud, with sounds for right and wrong answers.' },
+      false: { label: 'Off', hint: 'Silent. Nothing is read aloud; feedback is shown on screen only. For children upset by noise.' },
     },
   },
   {

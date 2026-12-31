@@ -4,6 +4,7 @@ import ChildLogin from './features/auth/ChildLogin.jsx';
 import ChildHome from './features/child-home/ChildHome.jsx';
 import ActivityPlay from './activities/core/ActivityPlay.jsx';
 import TeacherRoutes from './features/teacher-dashboard/TeacherRoutes.jsx';
+import AdminRoutes from './features/admin/AdminRoutes.jsx';
 import FeedbackLayer from './features/feedback/FeedbackLayer.jsx';
 import RewardsPage from './features/feedback/RewardsPage.jsx';
 import TimingPage from './features/feedback/TimingPage.jsx';
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="/child/rewards" element={<RewardsPage />} />
         <Route path="/debug/timing" element={<TimingPage />} />
         <Route path="/teacher/*" element={<TeacherRoutes />} />
+        <Route path="/admin/*" element={<AdminRoutes />} />
       </Routes>
       <FeedbackLayer />
     </BrowserRouter>

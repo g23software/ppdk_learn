@@ -25,7 +25,6 @@ export let usingMock = false;
 
 // Teachers and admins share the staff login and these pages; admins also get the admin pages.
 export const STAFF_ROLES = ['teacher', 'admin'];
-export const isAdmin = () => session.get()?.user?.role === 'admin';
 
 export async function request(path, options = {}) {
   const token = session.get()?.token;

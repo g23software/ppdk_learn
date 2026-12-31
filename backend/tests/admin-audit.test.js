@@ -99,11 +99,12 @@ describe('Content management (F8): teachers and admins', () => {
     await request(app).patch('/api/activities/match-emotion').set(as(admin)).send({ enabled: true }).expect(200);
   });
 
-  it('renames an activity, checks the category, and audits the change', async () => {
+  it('renames an activity and audits it; the skill area cannot be changed', async () => {
     const ok = await request(app).patch('/api/activities/count-apples').set(as(admin)).send({ title: 'Count apples' });
     expect(ok.body.title).toBe('Count apples');
-    const bad = await request(app).patch('/api/activities/count-apples').set(as(teacher1)).send({ category: 'sport' });
-    expect(bad.status).toBe(400);
+    const moved = await request(app).patch('/api/activities/count-apples').set(as(teacher1)).send({ category: 'literacy' });
+    expect(moved.status).toBe(400);
+    expect((await request(app).get('/api/activities').set(as(teacher1))).body.find((a) => a.id === 'count-apples').category).toBe('numeracy');
     expect((await audit('activity.updated'))[0].detail).toContain('title: Count the apples → Count apples');
   });
 

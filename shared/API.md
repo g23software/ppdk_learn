@@ -245,11 +245,11 @@ Content is shared by every class. A child → 403.
 
 | # | Method and path | What it does |
 | --- | --- | --- |
-| 16 | `PATCH /api/activities/:id` | Change `title` (1–60 characters), `category` or `enabled`. Returns the activity |
+| 16 | `PATCH /api/activities/:id` | Change `title` (1–60 characters) or `enabled`. Returns the activity. `category` cannot be changed (400): it comes from the activity's code (`registry.js`) and its seed row |
 | 22 | `PUT /api/activities/:id/media/:kind` | `kind` is `image` or `audio`. The body is the file itself, its type in `Content-Type`. 200 `{ kind, url }`. Replaces the old file |
 | 23 | `DELETE /api/activities/:id/media/:kind` | 204; no such file → 404 |
 
-Categories (`SKILL_AREAS` in `shared/contract.js`): `numeracy`, `literacy`, `cognitive`, `communication`, `living-skills`, `social`.
+Skill areas (`SKILL_AREAS` in `shared/contract.js`), set per activity in `registry.js` and the seed: `numeracy`, `literacy`, `cognitive`, `communication`, `living-skills`, `social`.
 Media (`MEDIA_TYPES`, `MEDIA_MAX_BYTES`): images `image/png`, `image/jpeg`, `image/webp`, `image/gif` up to 1 MB (no SVG: it can carry scripts);
 audio `audio/mpeg`, `audio/wav`, `audio/ogg`, `audio/webm`, `audio/mp4` up to 2 MB. Wrong type → 415, too big → 413.
 

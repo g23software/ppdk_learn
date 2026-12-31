@@ -1,20 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import { MEDIA_MAX_BYTES, MEDIA_TYPES, SKILL_AREAS } from '../../../../shared/contract.js';
+import { MEDIA_MAX_BYTES, MEDIA_TYPES } from '../../../../shared/contract.js';
 import { CategoryTag } from '../teacher-dashboard/ui.jsx';
 import { useApiErrorHandler } from '../teacher-dashboard/useApiErrorHandler.js';
 import { getAllActivities, removeMedia, updateActivity, uploadMedia } from './contentApi.js';
 import '../admin/admin.css';
 
-const CATEGORY_LABELS = {
-  numeracy: 'Numeracy', literacy: 'Literacy', cognitive: 'Cognitive',
-  communication: 'Communication', 'living-skills': 'Living skills', social: 'Social',
-};
-
-// F8: name each activity, choose its skill area, switch it on or off for children,
-// and upload its tile picture and instruction audio. Teachers (/teacher/content) and
+// F8: name each activity, switch it on or off for children, and upload its tile
+// picture and instruction audio. The skill area is shown, not edited: it comes from
+// what the activity's code teaches. Teachers (/teacher/content) and
 // admins (/admin/content) share this page. The questions themselves stay in each
 // activity's own folder (frontend/src/activities/).
-const OPTIONS = { categories: SKILL_AREAS, mediaTypes: MEDIA_TYPES, mediaMaxBytes: MEDIA_MAX_BYTES };
+const OPTIONS = { mediaTypes: MEDIA_TYPES, mediaMaxBytes: MEDIA_MAX_BYTES };
 
 export default function ActivityContent() {
   const handleApiError = useApiErrorHandler();
@@ -87,8 +83,7 @@ export default function ActivityContent() {
 
 function ActivityCard({ activity: a, options, onSave, onMedia }) {
   const [title, setTitle] = useState(a.title);
-  const [category, setCategory] = useState(a.category);
-  const changed = title.trim() !== a.title || category !== a.category;
+  const changed = title.trim() !== a.title;
 
   return (
     <article className={`t-panel a-activity${a.enabled ? '' : ' a-off'}`}>
@@ -101,14 +96,10 @@ function ActivityCard({ activity: a, options, onSave, onMedia }) {
           {a.enabled ? 'On for children' : 'Off'}
         </label>
       </div>
-      <form className="a-form a-form-flat" onSubmit={(e) => { e.preventDefault(); onSave(a.id, { title: title.trim(), category }, `${title.trim()} saved.`); }}>
+      <p className="t-person t-small"><CategoryTag category={a.category} /> <span className="t-muted">Module id <code>{a.id}</code></span></p>
+      <form className="a-form a-form-flat" onSubmit={(e) => { e.preventDefault(); onSave(a.id, { title: title.trim() }, `${title.trim()} saved.`); }}>
         <label>Title<input className="a-input" required maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
-        <label>Skill area
-          <select className="a-input" value={category} onChange={(e) => setCategory(e.target.value)}>
-            {options.categories.map((c) => <option key={c} value={c}>{CATEGORY_LABELS[c] ?? c}</option>)}
-          </select>
-        </label>
-        <button type="submit" className="t-btn t-btn-primary" disabled={!changed}>Save</button>
+        <button type="submit" className="t-btn t-btn-primary" disabled={!changed}>Save title</button>
       </form>
 
       <div className="a-media">
@@ -121,7 +112,6 @@ function ActivityCard({ activity: a, options, onSave, onMedia }) {
           {a.audioUrl && <audio className="a-media-audio" controls preload="none" src={a.audioUrl} />}
         </MediaSlot>
       </div>
-      <p className="t-muted t-small"><CategoryTag category={a.category} /> Module id <code>{a.id}</code></p>
     </article>
   );
 }

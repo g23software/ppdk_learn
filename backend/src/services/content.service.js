@@ -1,6 +1,7 @@
-// F8 activity content: rename an activity, move it to a skill area, switch it on or off
-// for children. Teachers and admins both do this (pictures and audio: media.service.js).
-import { SKILL_AREAS } from '../../../shared/contract.js';
+// F8 activity content: rename an activity or switch it on or off for children.
+// Teachers and admins both do this (pictures and audio: media.service.js).
+// The skill area is not editable: it comes from what the activity's code teaches
+// (registry.js on the tablet and the seed row), so both sides always agree.
 import { HttpError } from '../api/http-error.js';
 import * as activities from '../repositories/activity.repository.js';
 import * as audit from './audit.service.js';
@@ -14,16 +15,15 @@ export function updateActivity(actor, id, body = {}) {
     if (t.length < 1 || t.length > 60) throw new HttpError(400, 'title must be 1-60 characters');
     next.title = t;
   }
-  if (body.category !== undefined) {
-    if (!SKILL_AREAS.includes(body.category)) throw new HttpError(400, `category must be one of: ${SKILL_AREAS.join(', ')}`);
-    next.category = body.category;
+  if (body.category !== undefined && body.category !== current.category) {
+    throw new HttpError(400, 'category is set by the activity module and cannot be changed here');
   }
   if (body.enabled !== undefined) {
     if (typeof body.enabled !== 'boolean') throw new HttpError(400, 'enabled must be true or false');
     next.enabled = body.enabled;
   }
   activities.updateActivity(next);
-  const what = ['title', 'category', 'enabled'].filter((k) => next[k] !== current[k]).map((k) => `${k}: ${current[k]} → ${next[k]}`);
+  const what = ['title', 'enabled'].filter((k) => next[k] !== current[k]).map((k) => `${k}: ${current[k]} → ${next[k]}`);
   audit.record('activity.updated', actor, `${id}: ${what.join(', ') || 'no change'}`);
   return next;
 }

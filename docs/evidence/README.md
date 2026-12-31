@@ -23,7 +23,7 @@ Each row follows the chain the brief asks for: quality attribute → architectur
 | CSV export | F6 (simplified) | `downloadAttemptsCsv` in `frontend/src/features/teacher-dashboard/api.js` → `GET /api/reports/attempts.csv` | `attempts-export.csv` |
 | Assign activities and set difficulty per child | F5 | `frontend/src/features/teacher-dashboard/ChildPlan.jsx` → `PUT /api/children/:id/plan`; applied in `frontend/src/activities/core/ActivityPlay.jsx` | `backend/tests/plans-rewards-media.test.js` (F5 block) |
 | Bonus stars from the teacher (manage rewards) | F3, Teacher use case | `frontend/src/features/teacher-dashboard/RewardsPanel.jsx` → `POST /api/children/:id/rewards` | `backend/tests/plans-rewards-media.test.js` (rewards block) |
-| Activity content: title, skill area, on/off, picture and audio upload (teachers and admins) | F8 | `frontend/src/features/content/ActivityContent.jsx` → `PATCH /api/activities/:id`, `PUT /api/activities/:id/media/:kind` | `backend/tests/plans-rewards-media.test.js` (F8 block) |
+| Activity content: title, on/off, picture and audio upload (teachers and admins) | F8 | `frontend/src/features/content/ActivityContent.jsx` → `PATCH /api/activities/:id`, `PUT /api/activities/:id/media/:kind` | `backend/tests/plans-rewards-media.test.js` (F8 block) |
 
 All teacher screenshots use real data from the backend (no demo-data banner).
 The sample attempts were sent through the real API the same way a tablet does (child login, then `POST /api/attempts/batch`), with the seed children and made-up results.

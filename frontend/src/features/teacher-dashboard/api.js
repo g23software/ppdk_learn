@@ -133,3 +133,15 @@ function buildMockCsv() {
   }
   return rows.map((r) => r.map(csvCell).join(',')).join('\n') + '\n';
 }
+
+const sendJson = (method, body) => ({ method, body: JSON.stringify(body) });
+
+// #18-19 — which activities a child gets, and how hard
+export const getChildPlan = async (childId) => (await request(`/children/${childId}/plan`)).json();
+export const saveChildPlan = async (childId, activities) =>
+  (await request(`/children/${childId}/plan`, sendJson('PUT', { activities }))).json();
+
+// #20-21 — stars, badges and the teacher's bonus stars
+export const getChildRewards = async (childId) => (await request(`/children/${childId}/rewards`)).json();
+export const giveBonusStars = async (childId, stars, reason) =>
+  (await request(`/children/${childId}/rewards`, sendJson('POST', { stars, reason }))).json();

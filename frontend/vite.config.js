@@ -22,6 +22,17 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         runtimeCaching: [
           {
+            // F8 pictures and audio: the URL changes (?v=) when a file is replaced,
+            // so a cached copy is always the right one and works offline.
+            urlPattern: ({ url, request }) => request.method === 'GET' && url.pathname.startsWith('/api/media/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'ppdk-media-cache',
+              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
             urlPattern: ({ url, request }) => request.method === 'GET' && url.pathname === '/api/activities',
             handler: 'NetworkFirst',
             options: {

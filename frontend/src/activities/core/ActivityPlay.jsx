@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { v4 as uuidv4 } from 'uuid';
-import { starsForScore } from '../../../../shared/contract.js';
+import { starsForScore, DIFFICULTY_RULES, DEFAULT_DIFFICULTY } from '../../../../shared/contract.js';
 import { childSession } from '../../features/auth/authApi.js';
 import { readChildSettings } from '../../features/child-home/settings.js';
 import { saveAttempt } from '../../services/attempts.js';
 import { getActivity } from './registry.js';
 import { shuffled } from './shuffle.js';
-import { SpeakContext } from './speech.js';
+import { PlayContext } from './playContext.js';
+import { fetchChildActivities } from '../../services/child-activities.js';
 import StarsResult from '../../features/feedback/StarsResult.jsx';
 import './activities.css';
 
-const ROUNDS = 5;
 const NEXT_DELAY = 2200;
 const HOME = '/child/activities';
 
@@ -24,8 +24,11 @@ function speak(text) {
   window.speechSynthesis.speak(voice);
 }
 
-function Game({ activity, settings, onReplay }) {
-  const [order] = useState(() => shuffled(Array.from({ length: activity.questionCount }, (_, i) => i)).slice(0, ROUNDS));
+// plan: this child's { difficulty, audioUrl } from the server, or {} when offline with no cache.
+function Game({ activity, settings, plan, onReplay }) {
+  const rules = DIFFICULTY_RULES[plan.difficulty] ?? DIFFICULTY_RULES[DEFAULT_DIFFICULTY];
+  const rounds = Math.min(rules.rounds, activity.questionCount);
+  const [order] = useState(() => shuffled(Array.from({ length: activity.questionCount }, (_, i) => i)).slice(0, rounds));
   const [round, setRound] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [message, setMessage] = useState('');
@@ -59,11 +62,19 @@ function Game({ activity, settings, onReplay }) {
   }, []);
 
   const say = (text) => { if (settings.sound) speak(text); };
+
+  // F8: the instruction clip the admin uploaded plays once when the activity opens.
+  useEffect(() => {
+    if (!plan.audioUrl || !settings.sound) return undefined;
+    const clip = new Audio(plan.audioUrl);
+    clip.play().catch(() => {});
+    return () => clip.pause();
+  }, [plan.audioUrl, settings.sound]);
   const hear = () => say(stage.current.querySelector('h1').dataset.say);
 
   function advance() {
     setMessage('');
-    if (round + 1 === ROUNDS) setDone(true);
+    if (round + 1 === rounds) setDone(true);
     else setRound(round + 1);
   }
 
@@ -86,8 +97,8 @@ function Game({ activity, settings, onReplay }) {
     <main className={`activity-page ${activity.category} size-${settings.buttonSize} motion-${settings.animation} theme-${settings.theme}`}>
       <header className="activity-top">
         <Link className="pill" to={HOME}>🏠 Home</Link>
-        <div className="dots" role="img" aria-label={`${done ? ROUNDS : round} of ${ROUNDS} done`}>
-          {Array.from({ length: ROUNDS }, (_, i) => <span key={i} className={done || i < round ? 'full' : ''} />)}
+        <div className="dots" role="img" aria-label={`${done ? rounds : round} of ${rounds} done`}>
+          {Array.from({ length: rounds }, (_, i) => <span key={i} className={done || i < round ? 'full' : ''} />)}
         </div>
         {!done && settings.sound ? <button type="button" className="pill" onClick={hear}>🔊 Hear it</button> : <span />}
       </header>
@@ -102,9 +113,9 @@ function Game({ activity, settings, onReplay }) {
         </section>
       ) : (
         <section className="stage" ref={stage}>
-          <SpeakContext.Provider value={say}>
+          <PlayContext.Provider value={{ say, maxChoices: rules.choices }}>
             <Activity key={round} questionIndex={order[round]} onAnswer={answer} say={say} />
-          </SpeakContext.Provider>
+          </PlayContext.Provider>
           <p className="feedback" role="status">{message}</p>
         </section>
       )}
@@ -115,10 +126,26 @@ function Game({ activity, settings, onReplay }) {
 export default function ActivityPlay() {
   const { activityId } = useParams();
   const [plays, setPlays] = useState(0);
+  // undefined = still asking the server; null = no answer (offline): play with the defaults.
+  const [serverList, setServerList] = useState(undefined);
   const session = childSession.get();
-  if (!session?.token || session.user?.role !== 'child') return <Navigate to="/child/login" replace />;
+  const loggedIn = Boolean(session?.token) && session.user?.role === 'child';
+
+  useEffect(() => {
+    if (!loggedIn) return undefined;
+    let cancelled = false;
+    fetchChildActivities().then((list) => { if (!cancelled) setServerList(list); });
+    return () => { cancelled = true; };
+  }, [loggedIn]);
+
+  if (!loggedIn) return <Navigate to="/child/login" replace />;
   const settings = readChildSettings(session.user);
   const activity = getActivity(activityId);
   if (!activity) return <main className="activity-page"><h1>Activity not found</h1><Link className="pill" to={HOME}>Home</Link></main>;
-  return <Game key={`${activityId}-${plays}`} activity={activity} settings={settings} onReplay={() => setPlays(plays + 1)} />;
+  if (serverList === undefined) return <main className="activity-page" aria-busy="true" />;
+  const fromServer = serverList?.find((a) => a.id === activityId);
+  // The teacher took this activity away, or the admin switched it off.
+  if (serverList && !fromServer) return <Navigate to={HOME} replace />;
+  const plan = { difficulty: fromServer?.difficulty, audioUrl: fromServer?.audioUrl };
+  return <Game key={`${activityId}-${plays}`} activity={activity} settings={settings} plan={plan} onReplay={() => setPlays(plays + 1)} />;
 }

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getActivities, getChildren, getChildAttempts, getChildSettings } from './api.js';
-import { activityStats, badgesFor, skillStats } from './stats.js';
+import { getActivities, getChildren, getChildAttempts, getChildPlan, getChildSettings } from './api.js';
+import { activityStats, skillStats } from './stats.js';
 import { useApiErrorHandler } from './useApiErrorHandler.js';
-import { Avatar, BadgeList, CategoryTag, SensoryBadges, Stars } from './ui.jsx';
+import { Avatar, CategoryTag, SensoryBadges, Stars } from './ui.jsx';
+import RewardsPanel from './RewardsPanel.jsx';
 import { Icon } from './Icon.jsx';
 import { formatDate, timeAgo } from './format.js';
 
@@ -13,16 +14,18 @@ export default function ChildDetail() {
   const [child, setChild] = useState(null);
   const [attempts, setAttempts] = useState(null);
   const [activities, setActivities] = useState([]);
+  const [plan, setPlan] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    Promise.all([getChildren(), getChildAttempts(id), getActivities()])
-      .then(([list, rows, acts]) => {
+    Promise.all([getChildren(), getChildAttempts(id), getActivities(), getChildPlan(id)])
+      .then(([list, rows, acts, childPlan]) => {
         const found = list.find((c) => String(c.id) === id);
         if (!found) return setError('Child not found.');
         setChild(found);
         setAttempts(rows);
         setActivities(acts);
+        setPlan(childPlan.activities);
       })
       .catch((err) => setError(handleApiError(err)));
   }, [id, handleApiError]);
@@ -44,9 +47,14 @@ export default function ChildDetail() {
             <p className="t-muted">Last active {timeAgo(child.lastActive)}</p>
           </div>
         </div>
-        <Link className="t-btn" to={`/teacher/children/${child.id}/settings`} state={{ child }}>
-          <Icon name="settings" size={16} /> Sensory settings
-        </Link>
+        <div className="t-actions">
+          <Link className="t-btn" to={`/teacher/children/${child.id}/plan`}>
+            <Icon name="puzzle" size={16} /> Activities &amp; difficulty
+          </Link>
+          <Link className="t-btn" to={`/teacher/children/${child.id}/settings`} state={{ child }}>
+            <Icon name="settings" size={16} /> Sensory settings
+          </Link>
+        </div>
       </header>
 
       <div className="t-stats t-stats-3">
@@ -69,13 +77,7 @@ export default function ChildDetail() {
             <p className="t-muted t-small">Applied on the child's tablet at the next login.</p>
           </section>
 
-          <section className="t-panel">
-            <div className="t-panel-head">
-              <h2>Rewards</h2>
-              <span className="t-stars" aria-label={`${child.totalStars} stars`}>★ {child.totalStars}</span>
-            </div>
-            <BadgeList badges={badgesFor(child)} />
-          </section>
+          <RewardsPanel child={child} onTotal={(totalStars) => setChild((c) => ({ ...c, totalStars }))} />
 
           <section className="t-panel">
             <div className="t-panel-head"><h2>By activity</h2></div>
@@ -96,6 +98,23 @@ export default function ChildDetail() {
         </div>
 
         <div className="t-stack">
+          <section className="t-panel">
+            <div className="t-panel-head">
+              <h2>Activities &amp; difficulty</h2>
+              <Link className="t-link-sm" to={`/teacher/children/${child.id}/plan`}>Change</Link>
+            </div>
+            <ul className="t-plan-summary">
+              {plan.map((p) => (
+                <li key={p.id} className={p.enabled && p.assigned ? '' : 't-plan-off'}>
+                  <span>{p.title}</span>
+                  <span className={`t-chip ${p.enabled && p.assigned ? 't-chip-ok' : 't-chip-never'}`}>
+                    {!p.enabled ? 'Switched off' : p.assigned ? p.difficulty[0].toUpperCase() + p.difficulty.slice(1) : 'Not assigned'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
           <section className="t-panel">
             <div className="t-panel-head"><h2>By skill</h2><span className="t-muted t-small">Lowest first</span></div>
             {attempts.length === 0 ? <p className="t-empty">No attempts yet.</p> : (

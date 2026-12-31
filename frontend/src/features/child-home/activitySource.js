@@ -23,7 +23,7 @@
 //   /child/play/:activityId
 // The player should load the module with getActivity(activityId).
 
-import { childAuthHeaders } from '../auth/authApi.js';
+import { fetchChildActivities } from '../../services/child-activities.js';
 
 const MAX_TILES = 4;
 
@@ -68,6 +68,7 @@ export function normalizeActivity(raw) {
     category: typeof raw.category === 'string' ? raw.category : '',
     title: title || 'Activity',
     icon: resolveIcon(raw),
+    imageUrl: typeof raw.imageUrl === 'string' ? raw.imageUrl : null,
   };
 }
 
@@ -75,20 +76,17 @@ function takeActivities(list) {
   return list.map(normalizeActivity).filter(Boolean).slice(0, MAX_TILES);
 }
 
-// The admin can switch activities off and rename them (GET /api/activities only
-// returns the switched-on ones to a child). Offline, or if the call fails, the
-// tablet keeps showing every registry activity: lessons never stop for the network.
+// GET /api/activities only returns what this child may play: switched on by the admin
+// and assigned by the teacher, with the admin's title and uploaded picture.
+// With no answer at all (offline, nothing cached) the tablet keeps showing every
+// registry activity: lessons never stop for the network.
 async function applyServerList(list) {
-  try {
-    const res = await fetch('/api/activities', { headers: childAuthHeaders() });
-    if (!res.ok) return list;
-    const server = new Map((await res.json()).map((a) => [a.id, a]));
-    return list
-      .filter((a) => server.has(a.id))
-      .map((a) => ({ ...a, title: server.get(a.id).title ?? a.title }));
-  } catch {
-    return list;
-  }
+  const answer = await fetchChildActivities();
+  if (!answer) return list;
+  const server = new Map(answer.map((a) => [a.id, a]));
+  return list
+    .filter((a) => server.has(a.id))
+    .map((a) => ({ ...a, title: server.get(a.id).title ?? a.title, imageUrl: server.get(a.id).imageUrl ?? null }));
 }
 
 export async function loadHomeActivities() {

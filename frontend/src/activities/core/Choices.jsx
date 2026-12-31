@@ -1,11 +1,19 @@
 import { useContext, useState } from 'react';
 import { giveFeedback } from '../../features/feedback/feedback.js';
-import { SpeakContext } from './speech.js';
+import { PlayContext } from './playContext.js';
 
-// The three big answer buttons used by every game.
-export default function Choices({ options, onAnswer, onOptionSpeak }) {
-  const sayFromScreen = useContext(SpeakContext);
-  const speakOption = onOptionSpeak ?? sayFromScreen;
+// Easy difficulty shows fewer buttons: the right answer stays, the last wrong ones go.
+function limitChoices(options, max) {
+  if (!max || options.length <= max) return options;
+  let wrongLeft = max - 1;
+  return options.filter((o) => o.correct || wrongLeft-- > 0);
+}
+
+// The big answer buttons used by every game.
+export default function Choices({ options: allOptions, onAnswer, onOptionSpeak }) {
+  const play = useContext(PlayContext);
+  const speakOption = onOptionSpeak ?? play.say;
+  const options = limitChoices(allOptions, play.maxChoices);
   const [wrong, setWrong] = useState([]);
   const [solved, setSolved] = useState(false);
 

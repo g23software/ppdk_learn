@@ -9,6 +9,7 @@ import ChildrenPage from './ChildrenPage.jsx';
 import ActivitiesPage from './ActivitiesPage.jsx';
 import ReportsPage from './ReportsPage.jsx';
 import ActivityDetail from './ActivityDetail.jsx';
+import ChildPlan from './ChildPlan.jsx';
 
 export default function TeacherRoutes() {
   return (
@@ -23,6 +24,7 @@ export default function TeacherRoutes() {
           <Route path="reports" element={<ReportsPage />} />
           <Route path="children/:id" element={<ChildDetail />} />
           <Route path="children/:id/settings" element={<ChildSettings />} />
+          <Route path="children/:id/plan" element={<ChildPlan />} />
         </Route>
       </Route>
     </Routes>

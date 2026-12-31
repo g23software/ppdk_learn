@@ -47,7 +47,7 @@ export default function ActivitiesPage() {
                 aria-valuenow={a.avgScore ?? 0} aria-label={`${a.title} average score`}>
                 <span style={{ width: `${a.avgScore ?? 0}%` }} />
               </div>
-              <p className="t-muted t-small">Module id: <code>{a.id}</code> · {a.stars} stars earned</p>
+              <p className="t-muted t-small">{a.stars} stars earned</p>
             </article>
           ))}
         </div>

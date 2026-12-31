@@ -96,7 +96,7 @@ function ActivityCard({ activity: a, options, onSave, onMedia }) {
           {a.enabled ? 'On for children' : 'Off'}
         </label>
       </div>
-      <p className="t-person t-small"><CategoryTag category={a.category} /> <span className="t-muted">Module id <code>{a.id}</code></span></p>
+      <p className="t-small"><CategoryTag category={a.category} /></p>
       <form className="a-form a-form-flat" onSubmit={(e) => { e.preventDefault(); onSave(a.id, { title: title.trim() }, `${title.trim()} saved.`); }}>
         <label>Title<input className="a-input" required maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
         <button type="submit" className="t-btn t-btn-primary" disabled={!changed}>Save title</button>

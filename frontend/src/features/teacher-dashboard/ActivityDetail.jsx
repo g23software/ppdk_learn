@@ -51,7 +51,7 @@ export default function ActivityDetail() {
       <header className="t-page-head">
         <div>
           <h1>{a.title}</h1>
-          <p className="t-muted"><CategoryTag category={a.category} /> · Module id <code>{a.id}</code></p>
+          <p className="t-muted"><CategoryTag category={a.category} /></p>
         </div>
       </header>
 

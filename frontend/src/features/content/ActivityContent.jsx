@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
+import { MEDIA_MAX_BYTES, MEDIA_TYPES, SKILL_AREAS } from '../../../../shared/contract.js';
 import { CategoryTag } from '../teacher-dashboard/ui.jsx';
 import { useApiErrorHandler } from '../teacher-dashboard/useApiErrorHandler.js';
-import { getAllActivities, getOptions, removeMedia, updateActivity, uploadMedia } from './adminApi.js';
-import './admin.css';
+import { getAllActivities, removeMedia, updateActivity, uploadMedia } from './contentApi.js';
+import '../admin/admin.css';
 
 const CATEGORY_LABELS = {
   numeracy: 'Numeracy', literacy: 'Literacy', cognitive: 'Cognitive',
@@ -10,17 +11,20 @@ const CATEGORY_LABELS = {
 };
 
 // F8: name each activity, choose its skill area, switch it on or off for children,
-// and upload its tile picture and instruction audio. The questions themselves stay
-// in each activity's own folder (frontend/src/activities/).
-export default function AdminContent() {
+// and upload its tile picture and instruction audio. Teachers (/teacher/content) and
+// admins (/admin/content) share this page. The questions themselves stay in each
+// activity's own folder (frontend/src/activities/).
+const OPTIONS = { categories: SKILL_AREAS, mediaTypes: MEDIA_TYPES, mediaMaxBytes: MEDIA_MAX_BYTES };
+
+export default function ActivityContent() {
   const handleApiError = useApiErrorHandler();
   const [activities, setActivities] = useState(null);
-  const [options, setOptions] = useState(null);
+  const options = OPTIONS;
   const [message, setMessage] = useState({ ok: '', error: '' });
 
   const load = useCallback(() => {
-    Promise.all([getAllActivities(), getOptions()])
-      .then(([list, opts]) => { setActivities(list); setOptions(opts); })
+    getAllActivities()
+      .then(setActivities)
       .catch((err) => setMessage({ ok: '', error: handleApiError(err) }));
   }, [handleApiError]);
   useEffect(load, [load]);
@@ -62,7 +66,7 @@ export default function AdminContent() {
       <header className="t-page-head">
         <div>
           <h1>Activity content</h1>
-          <p className="t-muted">Changes reach the children&apos;s tablets the next time the home screen opens.</p>
+          <p className="t-muted">Shared by every class. Changes reach the children&apos;s tablets the next time the home screen opens.</p>
         </div>
       </header>
 

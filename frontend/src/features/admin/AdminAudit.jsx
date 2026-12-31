@@ -12,6 +12,10 @@ const EVENT_LABELS = {
   'report.exported': 'Report exported',
   'admin.user.created': 'User created',
   'admin.user.updated': 'User changed',
+  'activity.updated': 'Activity changed',
+  'media.updated': 'Picture/audio changed',
+  'plan.updated': 'Activity plan changed',
+  'reward.given': 'Bonus stars given',
   'admin.activity.updated': 'Activity changed',
 };
 const WARN = new Set(['login.failed', 'access.denied']);

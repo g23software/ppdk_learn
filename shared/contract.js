@@ -48,6 +48,9 @@ export function validateSettings(s) {
   return errors;
 }
 
+// F2: the six skill areas from the report. An activity belongs to one of them.
+export const SKILL_AREAS = Object.freeze(['numeracy', 'literacy', 'cognitive', 'communication', 'living-skills', 'social']);
+
 // F5: how hard an activity is for one child. The play screen reads these rules,
 // so every activity gets the three levels without changing its own folder.
 export const DIFFICULTIES = Object.freeze(['easy', 'normal', 'hard']);

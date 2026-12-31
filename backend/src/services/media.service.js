@@ -1,4 +1,4 @@
-// F8: pictures and audio clips for activities. Upload and removal are admin only;
+// F8: pictures and audio clips for activities. Teachers and admins upload and remove them;
 // reading is public, because <img> and <audio> on the tablet cannot send a token
 // and the files are teaching material, not personal data.
 import { MEDIA_MAX_BYTES, MEDIA_TYPES } from '../../../shared/contract.js';
@@ -25,14 +25,14 @@ export function save(actor, id, kind, contentType, data) {
   }
   const updatedAt = new Date().toISOString();
   media.save({ activityId: id, kind, mime, data, updatedAt });
-  audit.record('admin.media.updated', actor, `${id}: ${kind} uploaded (${mime}, ${Math.round(data.length / 1024)} KB)`);
+  audit.record('media.updated', actor, `${id}: ${kind} uploaded (${mime}, ${Math.round(data.length / 1024)} KB)`);
   return { kind, url: mediaUrl(id, kind, updatedAt) };
 }
 
 export function remove(actor, id, kind) {
   check(id, kind);
   if (!media.remove(id, kind)) throw new HttpError(404, `This activity has no ${kind}`);
-  audit.record('admin.media.updated', actor, `${id}: ${kind} removed`);
+  audit.record('media.updated', actor, `${id}: ${kind} removed`);
 }
 
 export function get(id, kind) {

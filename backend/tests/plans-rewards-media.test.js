@@ -86,12 +86,12 @@ describe('Teacher rewards: bonus stars', () => {
   });
 });
 
-describe('F8: the admin uploads activity pictures and audio', () => {
+describe('F8: teachers and admins upload activity pictures and audio', () => {
   it('an uploaded picture and clip are served and linked in the activity list', async () => {
-    const img = await request(app).put('/api/admin/activities/count-apples/media/image').set(as(admin))
+    const img = await request(app).put('/api/activities/count-apples/media/image').set(as(admin))
       .set('Content-Type', 'image/png').send(PNG).expect(200);
     expect(img.body.url).toMatch(/^\/api\/media\/count-apples\/image\?v=/);
-    await request(app).put('/api/admin/activities/count-apples/media/audio').set(as(admin))
+    await request(app).put('/api/activities/count-apples/media/audio').set(as(teacher1))
       .set('Content-Type', 'audio/mpeg').send(MP3).expect(200);
 
     const file = await request(app).get(img.body.url).expect(200);
@@ -102,24 +102,24 @@ describe('F8: the admin uploads activity pictures and audio', () => {
     const apples = (await childActivities(mei)).find((a) => a.id === 'count-apples');
     expect(apples.imageUrl).toBe(img.body.url);
     expect(apples.audioUrl).toMatch(/\/audio\?v=/);
-    expect((await audit('admin.media.updated'))[0].detail).toContain('audio uploaded');
+    expect((await audit('media.updated'))[0].detail).toContain('audio uploaded');
   });
 
-  it('refuses SVG, a file that is too big, a teacher, and an unknown activity', async () => {
-    const svg = await request(app).put('/api/admin/activities/count-apples/media/image').set(as(admin))
+  it('refuses SVG, a file that is too big, a child, and an unknown activity', async () => {
+    const svg = await request(app).put('/api/activities/count-apples/media/image').set(as(admin))
       .set('Content-Type', 'image/svg+xml').send(Buffer.from('<svg/>'));
     expect(svg.status).toBe(415);
-    const big = await request(app).put('/api/admin/activities/count-apples/media/image').set(as(admin))
+    const big = await request(app).put('/api/activities/count-apples/media/image').set(as(admin))
       .set('Content-Type', 'image/png').send(Buffer.alloc(1024 * 1024 + 1));
     expect(big.status).toBe(413);
-    expect((await request(app).put('/api/admin/activities/count-apples/media/image').set(as(teacher1))
+    expect((await request(app).put('/api/activities/count-apples/media/image').set(as(adam))
       .set('Content-Type', 'image/png').send(PNG)).status).toBe(403);
-    expect((await request(app).put('/api/admin/activities/nope/media/image').set(as(admin))
+    expect((await request(app).put('/api/activities/nope/media/image').set(as(admin))
       .set('Content-Type', 'image/png').send(PNG)).status).toBe(404);
   });
 
   it('a removed picture is gone from the list and the server', async () => {
-    await request(app).delete('/api/admin/activities/count-apples/media/image').set(as(admin)).expect(204);
+    await request(app).delete('/api/activities/count-apples/media/image').set(as(admin)).expect(204);
     expect((await childActivities(mei)).find((a) => a.id === 'count-apples').imageUrl).toBeNull();
     expect((await request(app).get('/api/media/count-apples/image')).status).toBe(404);
   });

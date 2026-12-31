@@ -52,7 +52,7 @@ describe('A teacher sees only the children of their class (8.2)', () => {
 });
 
 describe('Admin-only endpoints', () => {
-  const ADMIN_ONLY = ['/api/admin/users', '/api/admin/activities', '/api/admin/audit'];
+  const ADMIN_ONLY = ['/api/admin/users', '/api/admin/audit'];
 
   it.each(ADMIN_ONLY)('GET %s → 403 for a teacher and a child, 200 for the admin', async (path) => {
     expect((await request(app).get(path).set(as(teacher1))).status).toBe(403);
@@ -89,21 +89,26 @@ describe('Admin-only endpoints', () => {
   });
 });
 
-describe('Content management (F8, simplified)', () => {
-  it('a switched-off activity disappears for children but not for staff', async () => {
-    await request(app).patch('/api/admin/activities/match-emotion').set(as(admin)).send({ enabled: false }).expect(200);
+describe('Content management (F8): teachers and admins', () => {
+  it('a teacher switches an activity off: gone for children, still listed for staff', async () => {
+    await request(app).patch('/api/activities/match-emotion').set(as(teacher1)).send({ enabled: false }).expect(200);
     const forChild = (await request(app).get('/api/activities').set(as(child))).body.map((a) => a.id);
     const forTeacher = (await request(app).get('/api/activities').set(as(teacher1))).body;
     expect(forChild).not.toContain('match-emotion');
     expect(forTeacher.find((a) => a.id === 'match-emotion').enabled).toBe(false);
-    await request(app).patch('/api/admin/activities/match-emotion').set(as(admin)).send({ enabled: true }).expect(200);
+    await request(app).patch('/api/activities/match-emotion').set(as(admin)).send({ enabled: true }).expect(200);
   });
 
-  it('renames an activity and checks the category', async () => {
-    const ok = await request(app).patch('/api/admin/activities/count-apples').set(as(admin)).send({ title: 'Count apples' });
+  it('renames an activity, checks the category, and audits the change', async () => {
+    const ok = await request(app).patch('/api/activities/count-apples').set(as(admin)).send({ title: 'Count apples' });
     expect(ok.body.title).toBe('Count apples');
-    const bad = await request(app).patch('/api/admin/activities/count-apples').set(as(admin)).send({ category: 'sport' });
+    const bad = await request(app).patch('/api/activities/count-apples').set(as(teacher1)).send({ category: 'sport' });
     expect(bad.status).toBe(400);
+    expect((await audit('activity.updated'))[0].detail).toContain('title: Count the apples → Count apples');
+  });
+
+  it('a child cannot change content', async () => {
+    expect((await request(app).patch('/api/activities/count-apples').set(as(child)).send({ title: 'Mine' })).status).toBe(403);
   });
 });
 

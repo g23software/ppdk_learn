@@ -17,12 +17,12 @@ app.use(express.json({ limit: '200kb' }));
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));     // #1
 app.use('/api/auth', authRoutes);                                     // #2-4
-app.use('/api/activities', activityRoutes);                           // #5
+app.use('/api/activities', activityRoutes);                           // #5, #16, #22-23
 app.use('/api/attempts', attemptRoutes);                              // #6
 app.use('/api/me', meRoutes);                                         // #7
 app.use('/api/children', childrenRoutes);                             // #8-10
 app.use('/api/reports', reportRoutes);                                // #11
-app.use('/api/admin', adminRoutes);                                   // #12-17, #22-23
+app.use('/api/admin', adminRoutes);                                   // #12-15, #17
 app.use('/api/media', mediaRoutes);                                   // #24
 
 // Unknown /api route

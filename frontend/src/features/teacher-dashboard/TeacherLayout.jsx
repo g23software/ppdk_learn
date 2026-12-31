@@ -69,6 +69,9 @@ export default function TeacherLayout() {
           <NavLink to="/teacher/activities" className="t-nav-item">
             <Icon name="puzzle" /> Activities
           </NavLink>
+          <NavLink to="/teacher/content" className="t-nav-item">
+            <Icon name="settings" /> Activity content
+          </NavLink>
           <p className="t-nav-label t-nav-label-gap">Reports</p>
           <NavLink to="/teacher/reports" className="t-nav-item">
             <Icon name="calendar" /> Progress report

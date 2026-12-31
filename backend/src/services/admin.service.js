@@ -1,13 +1,11 @@
-// Administrator use cases (Use Case view): manage users and classes, activity content, audit log.
+// Administrator use cases (Use Case view): manage users and classes, audit log.
+// Activity content is in content.service.js: teachers and admins both manage it.
 import bcrypt from 'bcryptjs';
 import { HttpError } from '../api/http-error.js';
 import * as users from '../repositories/user.repository.js';
-import * as activities from '../repositories/activity.repository.js';
 import * as audit from './audit.service.js';
 
 export const AVATARS = ['cat', 'star', 'car'];
-// The six skill areas from the report (F2).
-export const CATEGORIES = ['numeracy', 'literacy', 'cognitive', 'communication', 'living-skills', 'social'];
 
 const PIN = /^\d{4}$/;
 const USERNAME = /^[a-z0-9._-]{3,30}$/;
@@ -80,28 +78,4 @@ export function updateUser(actor, rawId, body = {}) {
   users.updateUser(id, changes);
   audit.record('admin.user.updated', actor, `${user.role} ${id} (${user.name}): ${said.join(', ')}`);
   return users.listUsers().find((u) => u.id === id);
-}
-
-// F8 (simplified): rename an activity, move it to a skill area, or switch it off for children.
-export function updateActivity(actor, id, body = {}) {
-  const current = activities.findActivity(id);
-  if (!current) throw new HttpError(404, 'Activity not found');
-  const next = { ...current };
-  if (body.title !== undefined) {
-    const t = typeof body.title === 'string' ? body.title.trim() : '';
-    if (t.length < 1 || t.length > 60) throw new HttpError(400, 'title must be 1-60 characters');
-    next.title = t;
-  }
-  if (body.category !== undefined) {
-    if (!CATEGORIES.includes(body.category)) throw new HttpError(400, `category must be one of: ${CATEGORIES.join(', ')}`);
-    next.category = body.category;
-  }
-  if (body.enabled !== undefined) {
-    if (typeof body.enabled !== 'boolean') throw new HttpError(400, 'enabled must be true or false');
-    next.enabled = body.enabled;
-  }
-  activities.updateActivity(next);
-  const what = ['title', 'category', 'enabled'].filter((k) => next[k] !== current[k]).map((k) => `${k}: ${current[k]} → ${next[k]}`);
-  audit.record('admin.activity.updated', actor, `${id}: ${what.join(', ') || 'no change'}`);
-  return next;
 }

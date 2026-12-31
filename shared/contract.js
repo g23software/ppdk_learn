@@ -47,3 +47,20 @@ export function validateSettings(s) {
   }
   return errors;
 }
+
+// F5: how hard an activity is for one child. The play screen reads these rules,
+// so every activity gets the three levels without changing its own folder.
+export const DIFFICULTIES = Object.freeze(['easy', 'normal', 'hard']);
+export const DIFFICULTY_RULES = Object.freeze({
+  easy: Object.freeze({ rounds: 3, choices: 2 }),
+  normal: Object.freeze({ rounds: 5, choices: 3 }),
+  hard: Object.freeze({ rounds: 8, choices: 3 }),
+});
+export const DEFAULT_DIFFICULTY = 'normal';
+
+// F8: the files an admin may upload for an activity (no SVG: it can carry scripts).
+export const MEDIA_TYPES = Object.freeze({
+  image: Object.freeze(['image/png', 'image/jpeg', 'image/webp', 'image/gif']),
+  audio: Object.freeze(['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/webm', 'audio/mp4']),
+});
+export const MEDIA_MAX_BYTES = Object.freeze({ image: 1024 * 1024, audio: 2 * 1024 * 1024 });

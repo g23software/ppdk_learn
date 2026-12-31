@@ -91,6 +91,10 @@ Teachers have `role: "teacher"`, `avatar: null` and no settings.
 | 9 | GET /api/children/:id/attempts | Teacher | Leader | M6 dashboard |
 | 10 | PUT /api/children/:id/settings | Teacher | Leader | M6 settings page, M2 |
 | 11 | GET /api/reports/attempts.csv | Teacher | Leader | M6 export button |
+| 12–17, 22–23 | /api/admin/… | Admin | Leader | M6 admin pages |
+| 18–19 | GET, PUT /api/children/:id/plan | Teacher, admin | Leader | M6 activity plan, M3 play screen (through #5) |
+| 20–21 | GET, POST /api/children/:id/rewards | Teacher, admin | Leader | M6 child page |
+| 24 | GET /api/media/:activityId/:kind | Anyone | Leader | M2 home tiles, M3 play screen |
 
 ### 1. GET /api/health
 Response 200:
@@ -139,12 +143,18 @@ The token contains `{ userId, role }` and lasts 8 hours.
 Response 200:
 ```json
 [
-  { "id": "count-apples", "category": "numeracy", "title": "Count the apples" },
-  { "id": "letter-match", "category": "literacy", "title": "Match the letter" },
-  { "id": "colour-match", "category": "cognitive", "title": "Match the colours" }
+  { "id": "count-apples", "category": "numeracy", "title": "Count the apples", "difficulty": "easy",
+    "imageUrl": "/api/media/count-apples/image?v=2026-12-31T04:05:17.381Z", "audioUrl": null },
+  { "id": "letter-match", "category": "literacy", "title": "Match the letter", "difficulty": "normal",
+    "imageUrl": null, "audioUrl": null }
 ]
 ```
-A child only gets the activities the admin has switched on. Teachers and admins get every activity plus `"enabled": true|false`.
+A child only gets the activities the admin has switched on **and** the teacher has assigned to them (#19),
+each with its `difficulty`. Teachers and admins get every activity plus `"enabled": true|false`, without `difficulty`.
+`imageUrl` / `audioUrl` are `null` until the admin uploads a file (#22).
+
+Difficulty (`DIFFICULTY_RULES` in `shared/contract.js`), applied by the play screen to every activity:
+`easy` = 3 questions, 2 answer buttons · `normal` = 5 questions, 3 buttons · `hard` = 8 questions, 3 buttons.
 
 ### 6. POST /api/attempts/batch
 Sends every attempt waiting in the offline queue.
@@ -170,7 +180,8 @@ Response 200:
 ```json
 { "totalStars": 14, "badges": ["first-activity", "ten-stars"] }
 ```
-Badges are worked out from the attempts: `first-activity` (1+ attempt), `ten-stars` (10+ stars), `fifty-stars` (50+ stars).
+`totalStars` = stars from attempts + bonus stars from teachers (#21).
+Badges: `first-activity` (1+ attempt), `ten-stars` (10+ stars), `fifty-stars` (50+ stars).
 
 ### 8. GET /api/children
 Response 200:
@@ -220,19 +231,45 @@ Every route here answers 403 to teachers and children.
 
 | # | Method and path | What it does |
 | --- | --- | --- |
-| 12 | `GET /api/admin/options` | `{ avatars, categories, events }`: the allowed values below |
+| 12 | `GET /api/admin/options` | `{ avatars, categories, events, mediaTypes, mediaMaxBytes }`: the allowed values below |
 | 13 | `GET /api/admin/users` | Every user: `{ id, name, role, username, avatar, teacherId }`, never the hash |
 | 14 | `POST /api/admin/users` | Child: `{ role: "child", name, avatar, pin, teacherId }`. Teacher: `{ role: "teacher", name, username, password }`. 201 with the new user; taken username → 409 |
 | 15 | `PATCH /api/admin/users/:id` | Child: any of `name`, `avatar`, `teacherId` (move class), `pin`. Teacher: `name`, `password` |
 | 16 | `GET /api/admin/activities`, `PATCH /api/admin/activities/:id` | Every activity with `enabled`; change `title`, `category` (one of the six skill areas) or `enabled` |
 | 17 | `GET /api/admin/audit?event=&limit=` | Audit log, newest first: `{ id, at, userId, userName, role, event, detail }` |
+| 22 | `PUT /api/admin/activities/:id/media/:kind` | `kind` is `image` or `audio`. The body is the file itself, its type in `Content-Type`. 200 `{ kind, url }`. Replaces the old file |
+| 23 | `DELETE /api/admin/activities/:id/media/:kind` | 204; no such file → 404 |
+
+Media: images `image/png`, `image/jpeg`, `image/webp`, `image/gif` up to 1 MB (no SVG: it can carry scripts);
+audio `audio/mpeg`, `audio/wav`, `audio/ogg`, `audio/webm`, `audio/mp4` up to 2 MB. Wrong type → 415, too big → 413.
 
 Rules: PIN is 4 digits, password 8+ characters, username 3–30 of `a-z 0-9 . _ -`, avatar `cat`, `star` or `car`.
 Categories: `numeracy`, `literacy`, `cognitive`, `communication`, `living-skills`, `social`.
 
+### 18–19. Activity plan (F5): `/api/children/:id/plan`
+Same class rule as #9: another class's child → 403.
+
+`GET` → every activity with this child's choice (switched-off ones too, so the teacher sees why):
+```json
+{ "activities": [
+  { "id": "count-apples", "title": "Count the apples", "category": "numeracy", "enabled": true, "assigned": true, "difficulty": "easy" }
+] }
+```
+`PUT` with `{ "activities": [{ "id": "letter-match", "assigned": false, "difficulty": "normal" }] }` → the same shape as `GET`.
+Activities left out keep their choice. A child with no saved plan gets every activity at `normal`.
+
+### 20–21. Rewards for the teacher: `/api/children/:id/rewards`
+`GET` → `{ totalStars, activityStars, bonusStars, badges, bonuses: [{ id, stars, reason, createdAt, givenBy }] }`.
+`POST` with `{ "stars": 2, "reason": "Great focus today" }` (1–5 stars, reason 1–80 characters) → 201 with the same shape.
+
+### 24. GET /api/media/:activityId/:kind
+Public, because `<img>` and `<audio>` cannot send a token; the files are teaching material, not personal data.
+Sent with its own `Content-Type` and `X-Content-Type-Options: nosniff`. The service worker caches it for offline use.
+
 ### Audit log
 Written by the server, no endpoint needed. Events: `login.success`, `login.failed`, `access.denied` (every 401/403 outside login),
-`settings.updated`, `report.exported`, `admin.user.created`, `admin.user.updated`, `admin.activity.updated`.
+`settings.updated`, `plan.updated`, `reward.given`, `report.exported`, `admin.user.created`, `admin.user.updated`,
+`admin.activity.updated`, `admin.media.updated`.
 
 ## 3. Mock data while you wait
 

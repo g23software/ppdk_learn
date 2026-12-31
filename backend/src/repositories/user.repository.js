@@ -13,7 +13,8 @@ const listChildrenStmt = db.prepare(
 // @teacherId NULL = every child (admin); otherwise only that teacher's class.
 const listChildrenWithStatsStmt = db.prepare(`
   SELECT u.id, u.name, u.avatar, u.settings, u.teacher_id AS teacherId,
-         COALESCE(SUM(a.stars), 0) AS totalStars,
+         COALESCE(SUM(a.stars), 0)
+           + (SELECT COALESCE(SUM(b.stars), 0) FROM bonus_stars b WHERE b.child_id = u.id) AS totalStars,
          COUNT(a.id)               AS attemptCount,
          MAX(a.created_at)         AS lastActive
   FROM users u

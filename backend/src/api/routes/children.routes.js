@@ -8,4 +8,8 @@ router.use(authenticate, authorize('teacher', 'admin'));
 router.get('/', children.listChildren);                   // #8
 router.get('/:id/attempts', children.listAttempts);       // #9
 router.put('/:id/settings', children.updateSettings);     // #10
+router.get('/:id/plan', children.getPlan);                // #18 assigned activities + difficulty
+router.put('/:id/plan', children.savePlan);               // #19
+router.get('/:id/rewards', children.getRewards);          // #20 stars, badges, bonus history
+router.post('/:id/rewards', children.giveBonus);          // #21 give bonus stars
 export default router;

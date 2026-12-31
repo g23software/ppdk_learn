@@ -8,6 +8,7 @@ import childrenRoutes from './api/routes/children.routes.js';
 import meRoutes from './api/routes/me.routes.js';
 import reportRoutes from './api/routes/reports.routes.js';
 import adminRoutes from './api/routes/admin.routes.js';
+import mediaRoutes from './api/routes/media.routes.js';
 import * as audit from './services/audit.service.js';
 
 const app = express();
@@ -21,7 +22,8 @@ app.use('/api/attempts', attemptRoutes);                              // #6
 app.use('/api/me', meRoutes);                                         // #7
 app.use('/api/children', childrenRoutes);                             // #8-10
 app.use('/api/reports', reportRoutes);                                // #11
-app.use('/api/admin', adminRoutes);                                   // #12-17
+app.use('/api/admin', adminRoutes);                                   // #12-17, #22-23
+app.use('/api/media', mediaRoutes);                                   // #24
 
 // Unknown /api route
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));

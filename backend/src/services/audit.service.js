@@ -4,8 +4,8 @@ import * as audit from '../repositories/audit.repository.js';
 
 export const EVENTS = [
   'login.success', 'login.failed', 'access.denied',
-  'settings.updated', 'report.exported',
-  'admin.user.created', 'admin.user.updated', 'admin.activity.updated',
+  'settings.updated', 'plan.updated', 'reward.given', 'report.exported',
+  'admin.user.created', 'admin.user.updated', 'admin.activity.updated', 'admin.media.updated',
 ];
 
 // actor: { userId, role } from the token, or null when nobody is logged in.

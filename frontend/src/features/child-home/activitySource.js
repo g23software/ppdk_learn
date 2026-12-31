@@ -23,6 +23,8 @@
 //   /child/play/:activityId
 // The player should load the module with getActivity(activityId).
 
+import { fetchChildActivities } from '../../services/child-activities.js';
+
 const MAX_TILES = 4;
 
 const registryLoaders = import.meta.glob('../../activities/core/registry.js');
@@ -66,11 +68,25 @@ export function normalizeActivity(raw) {
     category: typeof raw.category === 'string' ? raw.category : '',
     title: title || 'Activity',
     icon: resolveIcon(raw),
+    imageUrl: typeof raw.imageUrl === 'string' ? raw.imageUrl : null,
   };
 }
 
 function takeActivities(list) {
   return list.map(normalizeActivity).filter(Boolean).slice(0, MAX_TILES);
+}
+
+// GET /api/activities only returns what this child may play: switched on by the admin
+// and assigned by the teacher, with the admin's title and uploaded picture.
+// With no answer at all (offline, nothing cached) the tablet keeps showing every
+// registry activity: lessons never stop for the network.
+async function applyServerList(list) {
+  const answer = await fetchChildActivities();
+  if (!answer) return list;
+  const server = new Map(answer.map((a) => [a.id, a]));
+  return list
+    .filter((a) => server.has(a.id))
+    .map((a) => ({ ...a, title: server.get(a.id).title ?? a.title, imageUrl: server.get(a.id).imageUrl ?? null }));
 }
 
 export async function loadHomeActivities() {
@@ -86,5 +102,5 @@ export async function loadHomeActivities() {
   if (!Array.isArray(listed)) {
     throw new Error('listActivities() must return an array');
   }
-  return { activities: takeActivities(listed), source: 'registry' };
+  return { activities: takeActivities(await applyServerList(listed)), source: 'registry' };
 }

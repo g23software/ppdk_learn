@@ -23,7 +23,10 @@ export class ApiError extends Error {
 
 export let usingMock = false;
 
-async function request(path, options = {}) {
+// Teachers and admins share the staff login and these pages; admins also get the admin pages.
+export const STAFF_ROLES = ['teacher', 'admin'];
+
+export async function request(path, options = {}) {
   const token = session.get()?.token;
   const res = await fetch(`/api${path}`, {
     ...options,
@@ -60,7 +63,7 @@ export async function staffLogin(username, password) {
     body: JSON.stringify({ username, password }),
   });
   const data = await res.json();
-  if (data.user?.role !== 'teacher') throw new ApiError(403, 'This login is for teachers only');
+  if (!STAFF_ROLES.includes(data.user?.role)) throw new ApiError(403, 'This login is for teachers and admins only');
   session.save(data);
   return data;
 }
@@ -130,3 +133,15 @@ function buildMockCsv() {
   }
   return rows.map((r) => r.map(csvCell).join(',')).join('\n') + '\n';
 }
+
+const sendJson = (method, body) => ({ method, body: JSON.stringify(body) });
+
+// #18-19 — which activities a child gets, and how hard
+export const getChildPlan = async (childId) => (await request(`/children/${childId}/plan`)).json();
+export const saveChildPlan = async (childId, activities) =>
+  (await request(`/children/${childId}/plan`, sendJson('PUT', { activities }))).json();
+
+// #20-21 — stars, badges and the teacher's bonus stars
+export const getChildRewards = async (childId) => (await request(`/children/${childId}/rewards`)).json();
+export const giveBonusStars = async (childId, stars, reason) =>
+  (await request(`/children/${childId}/rewards`, sendJson('POST', { stars, reason }))).json();

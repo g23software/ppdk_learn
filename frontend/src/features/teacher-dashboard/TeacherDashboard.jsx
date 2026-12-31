@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { session, usingMock } from './api.js';
 import { buildOverview, INACTIVE_DAYS, LOW_SCORE, RANGES } from './stats.js';
 import { useClassData } from './useClassData.js';
-import { Avatar, CategoryTag } from './ui.jsx';
+import { Avatar, CategoryTag, InfoTip } from './ui.jsx';
 import { Icon } from './Icon.jsx';
 import { timeAgo } from './format.js';
 
@@ -16,7 +16,7 @@ function greeting(date) {
 
 function StatCard({ icon, tone, label, value, unit, note, children }) {
   return (
-    <section className="t-stat">
+    <section className={`t-stat t-stat-${tone}`}>
       <h2 className="t-stat-label"><span className={`t-stat-icon t-tone-${tone}`}><Icon name={icon} size={16} /></span>{label}</h2>
       <p className="t-stat-value">{value}{unit && <span className="t-stat-unit">{unit}</span>}</p>
       {children}
@@ -56,6 +56,7 @@ function AttemptsChart({ days }) {
 }
 
 export default function TeacherDashboard() {
+  const navigate = useNavigate();
   const { children, activities, loadedAt, error } = useClassData();
   const [rangeId, setRangeId] = useState('7');
   const range = RANGES.find((r) => r.id === rangeId);
@@ -103,15 +104,17 @@ export default function TeacherDashboard() {
       </div>
 
       <div className="t-grid">
+        <div className="t-stack">
         <section className="t-panel">
           <div className="t-panel-head">
-            <h2>Children needing attention <span className="t-count">{needAttention.length}</span></h2>
+            <h2 className="t-head-with-tip">
+              Children needing attention <span className="t-count">{needAttention.length}</span>
+              <InfoTip label="How we flag children">
+                <strong>How we flag:</strong> never played, no activity in {INACTIVE_DAYS}+ days, or average score below {LOW_SCORE}%.
+              </InfoTip>
+            </h2>
             <Link className="t-link-sm" to="/teacher/children">All children</Link>
           </div>
-          <p className="t-flag">
-            <Icon name="check" size={16} />
-            <span><strong>How we flag:</strong> never played, no activity in {INACTIVE_DAYS}+ days, or average score below {LOW_SCORE}%.</span>
-          </p>
           {needAttention.length === 0 ? (
             <p className="t-empty">Everyone is on track.</p>
           ) : (
@@ -137,6 +140,70 @@ export default function TeacherDashboard() {
 
         <section className="t-panel">
           <div className="t-panel-head">
+            <h2>All children</h2>
+            <span className="t-muted t-small">{range.label}</span>
+          </div>
+          <table className="t-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th className="t-num">Stars</th>
+                <th className="t-num">Attempts</th>
+                <th className="t-num">Avg score</th>
+                <th>Last active</th>
+                <th><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((c) => (
+                <tr key={c.id} className="t-row-link" onClick={() => navigate(`/teacher/children/${c.id}`)}>
+                  <td>
+                    <Link className="t-person" to={`/teacher/children/${c.id}`} onClick={(e) => e.stopPropagation()}>
+                      <Avatar child={c} size={34} />{c.name}
+                    </Link>
+                  </td>
+                  <td className="t-num">{c.rangeStars}</td>
+                  <td className="t-num">{c.ranged.length}</td>
+                  <td className="t-num">{c.avgScore !== null ? `${c.avgScore}%` : '–'}</td>
+                  <td>{timeAgo(c.lastActive)}</td>
+                  <td>
+                    <div className="t-actions">
+                      <Link className="t-btn t-btn-sm" to={`/teacher/children/${c.id}/settings`} state={{ child: c }}
+                        onClick={(e) => e.stopPropagation()}>
+                        <Icon name="settings" size={14} /> Settings
+                      </Link>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+          <section className="t-panel">
+            <div className="t-panel-head"><h2>Recent attempts</h2></div>
+            {recent.length === 0 ? (
+              <p className="t-empty">No attempts in this period.</p>
+            ) : (
+              <ul className="t-feed">
+                {recent.map((a) => (
+                  <li key={a.id}>
+                    <Avatar child={{ id: a.childId, name: a.childName, avatar: a.childAvatar }} size={32} />
+                    <div className="t-list-main">
+                      <strong>{a.childName}</strong>
+                      <span className="t-muted t-small">{a.activityTitle} · {a.score}%</span>
+                    </div>
+                    <span className="t-muted t-small">{timeAgo(a.createdAt)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <div className="t-stack">
+        <section className="t-panel">
+          <div className="t-panel-head">
             <h2>Score by activity</h2>
             <Link className="t-link-sm" to="/teacher/activities">Activities</Link>
           </div>
@@ -160,69 +227,9 @@ export default function TeacherDashboard() {
             </ul>
           )}
         </section>
-      </div>
-
-      <div className="t-grid">
-        <section className="t-panel">
-          <div className="t-panel-head">
-            <h2>All children</h2>
-            <span className="t-muted t-small">{range.label}</span>
-          </div>
-          <table className="t-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th className="t-num">Stars</th>
-                <th className="t-num">Attempts</th>
-                <th className="t-num">Avg score</th>
-                <th>Last active</th>
-                <th><span className="sr-only">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((c) => (
-                <tr key={c.id}>
-                  <td><span className="t-person"><Avatar child={c} size={28} />{c.name}</span></td>
-                  <td className="t-num">{c.rangeStars}</td>
-                  <td className="t-num">{c.ranged.length}</td>
-                  <td className="t-num">{c.avgScore !== null ? `${c.avgScore}%` : '–'}</td>
-                  <td>{timeAgo(c.lastActive)}</td>
-                  <td>
-                    <div className="t-actions">
-                      <Link className="t-btn t-btn-sm" to={`/teacher/children/${c.id}`}>Attempts</Link>
-                      <Link className="t-btn t-btn-sm" to={`/teacher/children/${c.id}/settings`} state={{ child: c }}>Settings</Link>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-
-        <div className="t-stack">
           <section className="t-panel">
             <div className="t-panel-head"><h2>Attempts, last 7 days</h2></div>
             <AttemptsChart days={days} />
-          </section>
-
-          <section className="t-panel">
-            <div className="t-panel-head"><h2>Recent attempts</h2></div>
-            {recent.length === 0 ? (
-              <p className="t-empty">No attempts in this period.</p>
-            ) : (
-              <ul className="t-feed">
-                {recent.map((a) => (
-                  <li key={a.id}>
-                    <Avatar child={{ id: a.childId, name: a.childName }} size={28} />
-                    <div className="t-list-main">
-                      <strong>{a.childName}</strong>
-                      <span className="t-muted t-small">{a.activityTitle} · {a.score}%</span>
-                    </div>
-                    <span className="t-muted t-small">{timeAgo(a.createdAt)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
           </section>
         </div>
       </div>

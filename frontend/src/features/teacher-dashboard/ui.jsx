@@ -1,16 +1,16 @@
+import { useId, useState } from 'react';
+import ChildPicture from '../auth/Avatar.jsx';
+import { avatarTone } from '../auth/avatarTone.js';
+import { Icon } from './Icon.jsx';
+
 // Small shared pieces for the teacher pages.
 
-const TINTS = ['#dcebe5', '#e3e8f4', '#f3e6d8', '#ece3f1'];
-
+// The child's own picture and colours, as on the child login screen.
 export function Avatar({ child, size = 36 }) {
-  const initials = child.name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+  const tone = avatarTone(child.avatar);
   return (
-    <span
-      className="t-avatar"
-      aria-hidden="true"
-      style={{ width: size, height: size, background: TINTS[child.id % TINTS.length] }}
-    >
-      {initials}
+    <span className={`t-avatar t-avatar-${tone}`} aria-hidden="true" style={{ width: size, height: size }}>
+      <ChildPicture avatar={child.avatar} />
     </span>
   );
 }
@@ -23,13 +23,14 @@ export function Stars({ count }) {
   );
 }
 
-const CATEGORY_LABELS = { numeracy: 'Numeracy', literacy: 'Literacy', cognitive: 'Cognitive', 'living-skills': 'Living skills' };
+const CATEGORY_LABELS = { numeracy: 'Numeracy', literacy: 'Literacy', cognitive: 'Cognitive', 'living-skills': 'Living skills', communication: 'Communication', social: 'Social' };
 
 // Colour follows the activity category, never its rank.
 export function CategoryTag({ category }) {
-  const known = category in CATEGORY_LABELS;
+  // Only these four have their own colour (validated palette); the rest use the neutral one.
+  const coloured = ['numeracy', 'literacy', 'cognitive', 'living-skills'].includes(category);
   return (
-    <span className={`t-cat t-cat-${known ? category : 'other'}`}>
+    <span className={`t-cat t-cat-${coloured ? category : 'other'}`}>
       <span className="t-cat-dot" aria-hidden="true" />
       {CATEGORY_LABELS[category] ?? 'Other'}
     </span>
@@ -50,5 +51,33 @@ export function SensoryBadges({ settings }) {
       <li>{SETTING_TEXT.buttonSize[settings.buttonSize]}</li>
       <li>{SETTING_TEXT.theme[settings.theme]}</li>
     </ul>
+  );
+}
+
+// Badges a child has earned, with the same icons as the child rewards screen.
+export function BadgeList({ badges }) {
+  if (badges.length === 0) return <p className="t-muted t-small">No badges yet.</p>;
+  return (
+    <ul className="t-reward-badges" aria-label="Badges">
+      {badges.map((b) => (
+        <li key={b.id}><span aria-hidden="true">{b.icon}</span> {b.label}</li>
+      ))}
+    </ul>
+  );
+}
+
+// A "?" button that explains something. Shows on hover, on keyboard focus and on tap; Escape hides it.
+export function InfoTip({ label, children }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="t-info" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button type="button" className="t-info-btn" aria-label={label} aria-describedby={open ? id : undefined}
+        aria-expanded={open} onClick={() => setOpen((o) => !o)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
+        onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}>
+        <Icon name="help" size={18} />
+      </button>
+      {open && <span id={id} role="tooltip" className="t-info-pop">{children}</span>}
+    </span>
   );
 }

@@ -10,7 +10,9 @@ export default function ActivityTile({ activity, onSelect }) {
         data-kind={typeof activity.icon === 'string' ? activity.icon : 'custom'}
         onClick={() => onSelect(activity)}
       >
-        <ActivityIcon icon={activity.icon} />
+        {activity.imageUrl
+          ? <img className="tile-photo" src={activity.imageUrl} alt="" />
+          : <ActivityIcon icon={activity.icon} />}
         <span className="tile-title">{activity.title}</span>
       </button>
     </li>

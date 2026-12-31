@@ -47,3 +47,22 @@ export function validateSettings(s) {
   }
   return errors;
 }
+
+// F2: the six skill areas from the report. An activity belongs to one of them.
+export const SKILL_AREAS = Object.freeze(['numeracy', 'literacy', 'cognitive', 'communication', 'living-skills', 'social']);
+
+// F5: how hard an activity is for one child. The play screen reads these rules,
+// so every activity gets the three levels without changing its own folder.
+export const DIFFICULTIES = Object.freeze(['easy', 'normal', 'hard']);
+export const DIFFICULTY_RULES = Object.freeze({
+  easy: Object.freeze({ rounds: 3, choices: 2 }),
+  normal: Object.freeze({ rounds: 5, choices: 3 }),
+  hard: Object.freeze({ rounds: 8, choices: 3 }),
+});
+export const DEFAULT_DIFFICULTY = 'normal';
+
+// F8: the tile picture a teacher or admin may upload for an activity (no SVG: it can carry scripts).
+export const MEDIA_TYPES = Object.freeze({
+  image: Object.freeze(['image/png', 'image/jpeg', 'image/webp', 'image/gif']),
+});
+export const MEDIA_MAX_BYTES = Object.freeze({ image: 1024 * 1024 });

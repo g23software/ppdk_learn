@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { HttpError } from '../api/http-error.js';
 import { parseSettings } from './settings.js';
 import * as users from '../repositories/user.repository.js';
+import * as audit from './audit.service.js';
 
 const TOKEN_LIFETIME = '8h';
 
@@ -42,6 +43,7 @@ export function childLogin(childId, pin) {
   if (!child || !bcrypt.compareSync(pin, child.secret_hash)) {
     throw new HttpError(401, 'Wrong PIN');
   }
+  audit.record('login.success', { userId: child.id, role: 'child' }, 'child login');
   return { token: makeToken(child), user: toPublicUser(child) };
 }
 
@@ -49,9 +51,11 @@ export function staffLogin(username, password) {
   if (typeof username !== 'string' || typeof password !== 'string' || !username || !password) {
     throw new HttpError(400, 'username and password are required');
   }
-  const teacher = users.findTeacherByUsername(username);
-  if (!teacher || !bcrypt.compareSync(password, teacher.secret_hash)) {
+  // Teachers and admins log in the same way; the role in the token decides what they reach.
+  const staff = users.findStaffByUsername(username);
+  if (!staff || !bcrypt.compareSync(password, staff.secret_hash)) {
     throw new HttpError(401, 'Wrong username or password');
   }
-  return { token: makeToken(teacher), user: toPublicUser(teacher) };
+  audit.record('login.success', { userId: staff.id, role: staff.role }, `staff login ${username}`);
+  return { token: makeToken(staff), user: toPublicUser(staff) };
 }

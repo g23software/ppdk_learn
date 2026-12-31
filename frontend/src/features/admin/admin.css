@@ -1,0 +1,29 @@
+/* Admin pages reuse the teacher look (teacher.css); only the form bits live here. */
+.a-form { display: grid; gap: 12px; }
+.a-form h2 { font-size: 18px; }
+.a-form label { display: grid; gap: 4px; font-weight: 700; }
+.a-form-flat { padding: 0; border: 0; box-shadow: none; background: none; }
+.a-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.a-input {
+  min-height: 44px; padding: 0 12px; border: 2px solid var(--t-edge-strong); border-radius: 12px;
+  background: var(--t-surface); color: var(--t-ink); font: inherit; font-weight: 600;
+}
+.a-input:focus-visible { outline: 3px solid var(--t-blue-edge); outline-offset: 1px; }
+.a-select { min-width: 160px; }
+.a-inline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.a-inline .a-input { width: 130px; min-height: 36px; }
+.a-avatars { display: flex; gap: 10px; border: 0; padding: 0; margin: 0; }
+.a-avatars legend { font-weight: 700; margin-bottom: 4px; }
+.a-avatar-pick { cursor: pointer; border-radius: 50%; padding: 3px; border: 3px solid transparent; }
+.a-avatar-pick:has(input:checked) { border-color: var(--t-go); }
+.a-avatar-pick:has(input:focus-visible) { outline: 3px solid var(--t-blue-edge); }
+.a-activity.a-off { opacity: 0.75; border-style: dashed; }
+.a-nowrap { white-space: nowrap; }
+.a-detail { font-size: 13px; word-break: break-word; }
+@media (prefers-reduced-motion: reduce) { @media (max-width: 700px) { .a-row { grid-template-columns: 1fr; } }
+.a-media { display: grid; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 2px dashed var(--t-edge); }
+.a-media-slot { display: grid; gap: 8px; align-content: start; }
+.a-media-slot h3 { font-size: 15px; margin: 0; }
+.a-media-img { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; border: 3px solid var(--t-edge); background: #fff; }
+.a-media-slot label.t-btn { cursor: pointer; }
+.a-media-slot:has(input:focus-visible) label.t-btn { outline: 3px solid var(--t-blue-edge); outline-offset: 2px; }

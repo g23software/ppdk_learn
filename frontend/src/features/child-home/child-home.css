@@ -74,3 +74,6 @@
 .child-home[data-theme='high-contrast'] .art-card { fill: #fff; stroke: #000; }
 .child-home[data-theme='high-contrast'] :is(.art-stem, .art-shine) { stroke: #000; }
 @media (prefers-reduced-motion: reduce) { .child-home { --motion: 0ms; } }
+/* A picture the admin uploaded for the activity (F8) replaces the drawn icon. */
+.tile-photo { width: 150px; height: 150px; flex: none; object-fit: cover; border-radius: 50%; background: #fff; border: 4px solid #fff; }
+@media (max-width: 640px) { .tile-photo { width: 96px; height: 96px; } }

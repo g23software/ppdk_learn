@@ -5,11 +5,12 @@ import { useApiErrorHandler } from './useApiErrorHandler.js';
 import { Icon } from './Icon.jsx';
 import './teacher.css';
 
-// Hides teacher pages from anyone without a teacher session.
-// The real protection is the server's authorize('teacher') middleware.
+// Hides teacher pages from anyone without a teacher session; an admin goes to /admin.
+// The real protection is the server's authorize() middleware.
 export function RequireTeacher() {
-  const current = session.get();
-  if (current?.user?.role !== 'teacher') return <Navigate to="/teacher/login" replace />;
+  const role = session.get()?.user?.role;
+  if (role === 'admin') return <Navigate to="/admin" replace />;
+  if (role !== 'teacher') return <Navigate to="/teacher/login" replace />;
   return <Outlet />;
 }
 
@@ -68,7 +69,13 @@ export default function TeacherLayout() {
           <NavLink to="/teacher/activities" className="t-nav-item">
             <Icon name="puzzle" /> Activities
           </NavLink>
+          <NavLink to="/teacher/content" className="t-nav-item">
+            <Icon name="settings" /> Activity content
+          </NavLink>
           <p className="t-nav-label t-nav-label-gap">Reports</p>
+          <NavLink to="/teacher/reports" className="t-nav-item">
+            <Icon name="calendar" /> Progress report
+          </NavLink>
           <button type="button" className="t-nav-item" onClick={handleExport}>
             <Icon name="download" /> Export CSV
           </button>

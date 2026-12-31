@@ -1,0 +1,130 @@
+import { useCallback, useEffect, useState } from 'react';
+import { MEDIA_MAX_BYTES, MEDIA_TYPES } from '../../../../shared/contract.js';
+import { CategoryTag } from '../teacher-dashboard/ui.jsx';
+import { useApiErrorHandler } from '../teacher-dashboard/useApiErrorHandler.js';
+import { getAllActivities, removeMedia, updateActivity, uploadMedia } from './contentApi.js';
+import '../admin/admin.css';
+
+// F8: name each activity, switch it on or off for children, and upload its tile picture. The skill area is shown, not edited: it comes from
+// what the activity's code teaches. Teachers (/teacher/content) and
+// admins (/admin/content) share this page. The questions themselves stay in each
+// activity's own folder (frontend/src/activities/).
+const OPTIONS = { mediaTypes: MEDIA_TYPES, mediaMaxBytes: MEDIA_MAX_BYTES };
+
+export default function ActivityContent() {
+  const handleApiError = useApiErrorHandler();
+  const [activities, setActivities] = useState(null);
+  const options = OPTIONS;
+  const [message, setMessage] = useState({ ok: '', error: '' });
+
+  const load = useCallback(() => {
+    getAllActivities()
+      .then(setActivities)
+      .catch((err) => setMessage({ ok: '', error: handleApiError(err) }));
+  }, [handleApiError]);
+  useEffect(load, [load]);
+
+  async function save(id, changes, okText) {
+    setMessage({ ok: '', error: '' });
+    try {
+      const saved = await updateActivity(id, changes);
+      setActivities((list) => list.map((a) => (a.id === id ? saved : a)));
+      setMessage({ ok: okText, error: '' });
+    } catch (err) {
+      setMessage({ ok: '', error: handleApiError(err) });
+    }
+  }
+
+  async function saveMedia(a, kind, file) {
+    setMessage({ ok: '', error: '' });
+    const key = 'imageUrl';
+    const what = 'Picture';
+    try {
+      let url = null;
+      if (file) {
+        if (file.size > options.mediaMaxBytes[kind]) {
+          throw Object.assign(new Error(`${what} must be at most ${options.mediaMaxBytes[kind] / 1024 / 1024} MB.`), { status: 413 });
+        }
+        url = (await uploadMedia(a.id, kind, file)).url;
+      } else {
+        await removeMedia(a.id, kind);
+      }
+      setActivities((list) => list.map((x) => (x.id === a.id ? { ...x, [key]: url } : x)));
+      setMessage({ ok: `${what} ${file ? 'uploaded' : 'removed'} for ${a.title}.`, error: '' });
+    } catch (err) {
+      setMessage({ ok: '', error: handleApiError(err) });
+    }
+  }
+
+  return (
+    <>
+      <header className="t-page-head">
+        <div>
+          <h1>Activity content</h1>
+          <p className="t-muted">Shared by every class. Changes reach the children&apos;s tablets the next time the home screen opens.</p>
+        </div>
+      </header>
+
+      {message.error && <p className="t-error" role="alert">{message.error}</p>}
+      {message.ok && <p className="t-ok" role="status">{message.ok}</p>}
+      {!activities && !message.error && <p className="t-muted">Loading…</p>}
+
+      {activities && (
+        <div className="t-cards">
+          {activities.map((a) => (
+            <ActivityCard key={a.id} activity={a} options={options} onSave={save} onMedia={saveMedia} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+function ActivityCard({ activity: a, options, onSave, onMedia }) {
+  const [title, setTitle] = useState(a.title);
+  const changed = title.trim() !== a.title;
+
+  return (
+    <article className={`t-panel a-activity${a.enabled ? '' : ' a-off'}`}>
+      <div className="t-panel-head">
+        <h2>{a.title}</h2>
+        <label className="t-switch">
+          <input type="checkbox" checked={a.enabled}
+            onChange={(e) => onSave(a.id, { enabled: e.target.checked }, `${a.title} is ${e.target.checked ? 'on' : 'off'} for children.`)} />
+          <span aria-hidden="true" />
+          {a.enabled ? 'On for children' : 'Off'}
+        </label>
+      </div>
+      <p className="t-small"><CategoryTag category={a.category} /></p>
+      <form className="a-form a-form-flat" onSubmit={(e) => { e.preventDefault(); onSave(a.id, { title: title.trim() }, `${title.trim()} saved.`); }}>
+        <label>Title<input className="a-input" required maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+        <button type="submit" className="t-btn t-btn-primary" disabled={!changed}>Save title</button>
+      </form>
+
+      <div className="a-media">
+        <MediaSlot activity={a} kind="image" label="Tile picture" accept={options.mediaTypes.image}
+          empty="No picture: the drawn icon is shown." onMedia={onMedia}>
+          {a.imageUrl && <img className="a-media-img" src={a.imageUrl} alt={`Tile picture for ${a.title}`} />}
+        </MediaSlot>
+      </div>
+    </article>
+  );
+}
+
+// One uploadable file: preview, upload (replaces) and remove.
+function MediaSlot({ activity, kind, label, accept, empty, onMedia, children }) {
+  const has = Boolean(activity.imageUrl);
+  const inputId = `media-${activity.id}-${kind}`;
+  return (
+    <section className="a-media-slot" aria-label={`${label} for ${activity.title}`}>
+      <h3>{label}</h3>
+      {has ? children : <p className="t-muted t-small">{empty}</p>}
+      <div className="a-inline">
+        <input id={inputId} className="sr-only" type="file" accept={accept.join(',')}
+          onChange={(e) => { const file = e.target.files[0]; e.target.value = ''; if (file) onMedia(activity, kind, file); }} />
+        <label htmlFor={inputId} className="t-btn t-btn-sm">{has ? 'Replace' : 'Upload'}</label>
+        {has && <button type="button" className="t-btn t-btn-sm" onClick={() => onMedia(activity, kind, null)}>Remove</button>}
+      </div>
+    </section>
+  );
+}

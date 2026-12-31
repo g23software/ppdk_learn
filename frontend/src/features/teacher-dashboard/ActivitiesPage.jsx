@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { usingMock } from './api.js';
 import { activityStats } from './stats.js';
 import { useClassData } from './useClassData.js';
@@ -32,9 +33,9 @@ export default function ActivitiesPage() {
       {rows && (
         <div className="t-cards">
           {rows.map((a) => (
-            <article key={a.id} className="t-panel t-activity-card">
+            <article key={a.id} className="t-panel t-activity-card t-click-card">
               <div className="t-panel-head">
-                <h2>{a.title}</h2>
+                <h2><Link className="t-card-link" to={`/teacher/activities/${a.id}`}>{a.title}</Link></h2>
                 <CategoryTag category={a.category} />
               </div>
               <dl className="t-mini-stats">
@@ -46,7 +47,7 @@ export default function ActivitiesPage() {
                 aria-valuenow={a.avgScore ?? 0} aria-label={`${a.title} average score`}>
                 <span style={{ width: `${a.avgScore ?? 0}%` }} />
               </div>
-              <p className="t-muted t-small">Module id: <code>{a.id}</code> · {a.stars} stars earned</p>
+              <p className="t-muted t-small">{a.stars} stars earned</p>
             </article>
           ))}
         </div>
